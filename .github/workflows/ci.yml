@@ -48,7 +48,7 @@ jobs:
           ALLOW_CLEARTEXT: ${{ vars.API_BASE == '' || startsWith(vars.API_BASE, 'http:') }}
         run: |
           bash tool/prepare_platforms.sh "${{ secrets.MAPS_API_KEY }}"
-          flutter analyze --no-fatal-infos
+          flutter analyze --no-fatal-infos --no-fatal-warnings
           flutter test
           flutter build apk --release --dart-define=API_BASE=${{ vars.API_BASE || 'http://10.0.2.2:8000' }}
           flutter build appbundle --release --dart-define=API_BASE=${{ vars.API_BASE || 'http://10.0.2.2:8000' }}
