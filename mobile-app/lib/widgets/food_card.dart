@@ -120,10 +120,9 @@ class FoodCard extends StatelessWidget {
                   Text(l.merchant.rating.toStringAsFixed(1), style: theme.textTheme.bodySmall),
                 ]),
                 const SizedBox(height: 8),
-                Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.end, children: [
                   Text(kwd(lang, l.price.kwd),
                       style: const TextStyle(color: Brand.emerald, fontWeight: FontWeight.w800, fontSize: 18)),
-                  const SizedBox(width: 8),
                   Text(l.originalPrice.kwd,
                       style: const TextStyle(color: Brand.muted, decoration: TextDecoration.lineThrough, fontSize: 12)),
                 ]),
@@ -135,9 +134,11 @@ class FoodCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(children: [
                   const Icon(Icons.place_outlined, size: 14, color: Brand.muted),
-                  Text(l.distanceKm != null ? ' ${l.distanceKm} km' : '',
-                      style: theme.textTheme.bodySmall?.copyWith(color: Brand.muted)),
-                  const Spacer(),
+                  Flexible(
+                    child: Text(l.distanceKm != null ? ' ${l.distanceKm} km' : '', overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(color: Brand.muted)),
+                  ),
+                  const SizedBox(width: 8),
                   FilledButton(
                     onPressed: onTap,
                     style: FilledButton.styleFrom(
