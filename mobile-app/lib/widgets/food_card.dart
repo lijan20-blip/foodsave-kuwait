@@ -134,7 +134,7 @@ class FoodCard extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(children: [
                   const Icon(Icons.place_outlined, size: 14, color: Brand.muted),
-                  Flexible(
+                  Expanded(
                     child: Text(l.distanceKm != null ? ' ${l.distanceKm} km' : '', overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.bodySmall?.copyWith(color: Brand.muted)),
                   ),
