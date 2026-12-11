@@ -14,6 +14,10 @@ import 'state/providers.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  FlutterError.onError = (details) => FlutterError.presentError(details);
+  ErrorWidget.builder = (details) => const Material(
+        child: Center(child: Padding(padding: EdgeInsets.all(24), child: Text('Something went wrong on this screen.'))),
+      );
   runApp(const ProviderScope(child: FoodSaveApp()));
 }
 
@@ -78,13 +82,18 @@ class MainShell extends ConsumerStatefulWidget {
 
 class _MainShellState extends ConsumerState<MainShell> {
   int _index = 0;
+  final Set<int> _visited = {0};
+
+  static const _pages = [HomeScreen(), ExploreScreen(), OrdersScreen(), FavoritesScreen(), ProfileScreen()];
 
   @override
   Widget build(BuildContext context) {
     final lang = ref.watch(settingsProvider).lang;
-    final pages = const [HomeScreen(), ExploreScreen(), OrdersScreen(), FavoritesScreen(), ProfileScreen()];
     return Scaffold(
-      body: IndexedStack(index: _index, children: pages),
+      // Tabs are built only after they are first opened (faster start, no heavy map at launch).
+      body: IndexedStack(index: _index, children: [
+        for (var i = 0; i < _pages.length; i++) _visited.contains(i) ? _pages[i] : const SizedBox.shrink(),
+      ]),
       floatingActionButton: FloatingActionButton(
         backgroundColor: Brand.forest,
         foregroundColor: Colors.white,
@@ -94,7 +103,10 @@ class _MainShellState extends ConsumerState<MainShell> {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
-        onDestinationSelected: (i) => setState(() => _index = i),
+        onDestinationSelected: (i) => setState(() {
+          _index = i;
+          _visited.add(i);
+        }),
         destinations: [
           NavigationDestination(icon: const Icon(Icons.home_outlined), selectedIcon: const Icon(Icons.home), label: tr(lang, 'home')),
           NavigationDestination(icon: const Icon(Icons.map_outlined), selectedIcon: const Icon(Icons.map), label: tr(lang, 'explore')),

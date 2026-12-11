@@ -3,11 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../core/config.dart';
 import '../core/i18n.dart';
 import '../core/models.dart';
 import '../core/theme.dart';
 import '../state/providers.dart';
 import '../widgets/food_card.dart';
+import '../widgets/kuwait_map.dart';
 import 'listing_detail.dart';
 
 /// Live map (Google Maps) + list view of rescue offers across all six governorates.
@@ -94,6 +96,14 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 ? EmptyState(emoji: '🔍', title: lang == 'ar' ? 'لا توجد نتائج' : 'Nothing matches yet')
                 : _map
                     ? Stack(children: [
+                        if (!AppConfig.mapsEnabled)
+                          Positioned.fill(
+                            child: KuwaitMap(
+                              listings: items, lang: lang, userLat: s.lat, userLng: s.lng,
+                              onSelect: (l) => setState(() => _selected = l),
+                            ),
+                          )
+                        else
                         GoogleMap(
                           initialCameraPosition: CameraPosition(target: LatLng(s.lat, s.lng), zoom: 11.5),
                           myLocationButtonEnabled: false,

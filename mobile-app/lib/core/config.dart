@@ -5,6 +5,10 @@ class AppConfig {
   /// Leave API_BASE empty to build the self-contained demo app (bundled demo data, no server needed).
   static const apiBase = String.fromEnvironment('API_BASE', defaultValue: '');
   static bool get demoMode => apiBase.isEmpty;
+
+  /// Google Maps needs an API key in the Android manifest; without it the native SDK crashes the app.
+  /// CI sets MAPS_ENABLED=true only when the MAPS_API_KEY secret exists. Otherwise a built-in map is used.
+  static const mapsEnabled = bool.fromEnvironment('MAPS_ENABLED');
   static const appName = 'FoodSave Kuwait';
   static const defaultLat = 29.3375; // Hawalli
   static const defaultLng = 48.0013;
