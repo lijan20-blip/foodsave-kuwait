@@ -1,0 +1,54 @@
+# FoodSave Kuwait — local / staging stack.
+#   docker compose up --build                          → SQLite demo mode (http://localhost:8080)
+#   docker compose --profile postgres up --build       → with PostgreSQL (set DATABASE_URL in .env)
+services:
+  api:
+    build: { context: ., dockerfile: docker/api.Dockerfile }
+    env_file: .env
+    environment:
+      AI_SERVICE_URL: http://ai:8001
+    volumes:
+      - api-storage:/srv/backend/storage
+    depends_on: [ai, redis]
+    restart: unless-stopped
+
+  scheduler:
+    build: { context: ., dockerfile: docker/api.Dockerfile }
+    env_file: .env
+    command: ["python", "-m", "app.jobs", "--loop"]
+    volumes:
+      - api-storage:/srv/backend/storage
+    depends_on: [api]
+    restart: unless-stopped
+
+  ai:
+    build: { context: ., dockerfile: docker/ai.Dockerfile }
+    env_file: .env
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["8080:80"]
+    volumes:
+      - ./infrastructure/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on: [api]
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    profiles: ["postgres"]
+    environment:
+      POSTGRES_DB: foodsave
+      POSTGRES_USER: foodsave
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  api-storage:
+  pg-data:

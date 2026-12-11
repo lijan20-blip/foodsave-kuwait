@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FoodSave Kuwait — Merchant Portal</title>
+<link rel="icon" href="/app/icon.svg">
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(/app/vendor/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;src:url(/app/vendor/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:800;src:url(/app/vendor/fonts/inter-latin-800-normal.woff2) format('woff2')}
+:root{--em:#059669;--forest:#064E3B;--mint:#D1FAE5;--lime:#84CC16;--orange:#F59E0B;--bg:#F8FAFC;--ink:#0F172A;--red:#DC2626;--muted:#64748B;--line:#E2E8F0;--card:#fff}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}
+.layout{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+aside{background:var(--forest);color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh}
+aside .brand{display:flex;gap:10px;align-items:center;font-weight:800;font-size:17px;margin-bottom:26px}
+aside .brand i{width:38px;height:38px;border-radius:12px;background:#10B981;display:grid;place-items:center;font-style:normal}
+aside button{display:flex;width:100%;gap:10px;align-items:center;border:0;background:none;color:#D1FAE5;padding:11px 12px;border-radius:12px;cursor:pointer;font-weight:600;text-align:left}
+aside button.on,aside button:hover{background:rgba(255,255,255,.1);color:#fff}
+main{padding:26px 30px;max-width:1300px}
+h1{margin:0 0 4px;font-size:26px;letter-spacing:-.02em}h2{font-size:17px;margin:0 0 12px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1.4fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}aside{position:static;height:auto}.g4,.g2,.g3{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.g4,.g2,.g3{grid-template-columns:1fr}main{padding:18px}}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 4px 20px rgba(15,23,42,.06);border:1px solid #EEF2F6}
+.kpi .v{font-size:26px;font-weight:800;margin-top:6px}.kpi .l{font-size:13px;color:var(--muted)}
+.btn{border:0;border-radius:12px;padding:10px 16px;font-weight:700;background:var(--em);color:#fff;cursor:pointer}
+.btn.ghost{background:var(--mint);color:var(--forest)}.btn.red{background:#FEE2E2;color:var(--red)}.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn.outline{background:#fff;border:1px solid var(--line);color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;color:var(--muted);font-weight:600;font-size:12.5px;padding:10px 8px;border-bottom:1px solid var(--line)}
+td{padding:11px 8px;border-bottom:1px solid #F1F5F9;vertical-align:middle}
+.pill{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;background:var(--mint);color:var(--forest);white-space:nowrap}
+.pill.sold_out,.pill.expired,.pill.withdrawn,.pill.cancelled,.pill.refunded{background:#F1F5F9;color:#475569}
+.pill.suspended,.pill.rejected{background:#FEE2E2;color:#991B1B}.pill.pending,.pill.paid,.pill.confirmed{background:#FEF3C7;color:#92400E}.pill.ready{background:#DBEAFE;color:#1E40AF}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;background:#fff;outline:0}
+input:focus,select:focus,textarea:focus{border-color:var(--em)}
+.check{display:flex;gap:8px;align-items:flex-start;font-weight:500;font-size:13.5px;margin:8px 0}.check input{width:auto;margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips label{margin:0;display:inline-flex;gap:5px;align-items:center;font-weight:500;border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer}
+.chips input{width:auto}
+.toast{position:fixed;top:18px;right:18px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;z-index:9;font-weight:600}
+.banner{background:#FEF3C7;color:#92400E;border-radius:14px;padding:14px 16px;margin-bottom:16px;font-weight:600}
+.bar{display:flex;align-items:flex-end;gap:6px;height:160px;padding-top:10px}.bar div{flex:1;background:linear-gradient(var(--em),var(--forest));border-radius:6px 6px 0 0;position:relative;min-height:2px}
+.bar div span{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--muted);white-space:nowrap}
+.bar div b{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10.5px}
+.login{min-height:100vh;display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 0%,#10B981,#064E3B 70%)}
+.login .card{width:min(420px,92vw);padding:28px}
+.row{display:flex;gap:10px;align-items:center}.between{justify-content:space-between}
+.ai{background:linear-gradient(135deg,#ECFDF5,#F0FDF4);border:1px solid #A7F3D0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+const S={token:localStorage.getItem("fs_mtoken"),page:"dashboard",me:null};
+const $=s=>document.querySelector(s);const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2800)}
+async function api(method,path,body,raw){const r=await fetch("/api/v1"+path,{method,headers:{"Content-Type":"application/json",...(S.token?{Authorization:"Bearer "+S.token}:{})},body:body?JSON.stringify(body):undefined});
+ if(raw)return r;const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error?.message||"Request failed");e.status=r.status;e.code=j.error?.code;throw e}return j}
+const tm=iso=>iso?new Date(iso).toLocaleString("en-KW",{timeZone:"Asia/Kuwait",hour:"numeric",minute:"2-digit",day:"numeric",month:"short"}):"—";
+function localInput(d){const k=new Date(d.toLocaleString("en-US",{timeZone:"Asia/Kuwait"}));const p=n=>String(n).padStart(2,"0");return `${k.getFullYear()}-${p(k.getMonth()+1)}-${p(k.getDate())}T${p(k.getHours())}:${p(k.getMinutes())}`}
+const toKw=v=>v+":00+03:00";
+
+function loginView(msg){$("#app").innerHTML=`<div class="login"><div class="card"><div class="row"><div style="width:44px;height:44px;border-radius:14px;background:var(--em);display:grid;place-items:center;font-size:22px">🌱</div><div><b style="font-size:19px">FoodSave Kuwait</b><div class="muted small">Merchant Portal</div></div></div>
+ <h1 style="margin-top:22px">Sign in</h1><p class="muted small">Rescue surplus, recover revenue, cut waste.</p>
+ <label>Email or +965 mobile</label><input id="lg" value="merchant@demo.foodsave.kw"><label>Password</label><input id="pw" type="password" value="Demo@12345">
+ ${msg?`<p style="color:var(--red)">${esc(msg)}</p>`:""}<button class="btn" style="width:100%;margin-top:16px;padding:13px" onclick="login()">Sign in</button>
+ <p class="small muted">Demo: merchant@demo.foodsave.kw / Demo@12345 · New business? Sign in with any customer account, then register your business.</p>
+ <p class="small"><a href="/app/">← Customer app</a></p></div></div>`}
+async function login(){try{const r=await api("POST","/auth/login",{login:$("#lg").value,password:$("#pw").value});S.token=r.token;localStorage.setItem("fs_mtoken",r.token);boot()}catch(e){loginView(e.message)}}
+
+function shell(content){const nav=[["dashboard","📊","Dashboard"],["listings","🍱","Listings"],["new","➕","New listing"],["orders","🧾","Orders"],["redeem","📷","Redeem pickup"],["ai","✨","AI insights"],["account","🏪","Business"]];
+ $("#app").innerHTML=`<div class="layout"><aside><div class="brand"><i>🌱</i>FoodSave Merchant</div>${nav.map(([k,e,l])=>`<button class="${S.page===k?"on":""}" onclick="go('${k}')">${e} ${l}</button>`).join("")}
+  <div style="position:absolute;bottom:20px;left:16px;right:16px"><div class="small" style="opacity:.75">${esc(S.me?.name_en||"")}</div><button onclick="logout()">↩ Sign out</button></div></aside>
+  <main>${S.me&&S.me.status!=="approved"?`<div class="banner">⏳ Your business is <b>${esc(S.me.status)}</b>. ${S.me.status==="pending"?"Our team is reviewing your documents. You can prepare listings once approved.":esc(S.me.rejection_reason||"")}</div>`:""}${content}</main></div>`}
+function go(p){S.page=p;render()}
+function logout(){localStorage.removeItem("fs_mtoken");S.token=null;loginView()}
+
+const Pages={
+async dashboard(){const d=await api("GET","/merchant/dashboard?days=30");const mx=Math.max(1,...d.daily.map(x=>+x.sales_kwd));
+ return `<h1>Good day, ${esc(d.merchant.name_en)} 👋</h1><p class="muted">Last ${d.period_days} days · amounts in KWD</p>
+ <div class="grid g4" style="margin-top:18px">${[["Today's sales",d.today.sales.display],["Orders (30d)",d.period.orders],["Pending collections",d.pending_collections],["Active listings",`${d.active_listings} · ${d.remaining_units} units`],
+  ["Revenue recovered (net)",d.period.net_revenue_recovered.display],["Platform commission",d.period.commission.display],["Meals rescued",d.impact.meals_rescued],["CO₂e avoided (est.)",d.impact.co2e_avoided_kg+" kg"]].map(([l,v])=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><div class="row between"><h2>Daily rescue sales</h2><button class="btn sm outline" onclick="exportCsv()">⬇ Export CSV</button></div>
+   <div class="bar" style="margin-bottom:22px">${d.daily.slice(-21).map(x=>`<div style="height:${(+x.sales_kwd/mx*100).toFixed(0)}%" title="${x.date}: KWD ${x.sales_kwd}"><span>${x.date.slice(5)}</span></div>`).join("")||'<p class="muted">No collected orders yet.</p>'}</div></div>
+  <div class="card"><h2>Top rescued products</h2><table>${d.top_products.map(p=>`<tr><td>${esc(p.title)}</td><td style="text-align:right"><b>${p.units}</b> units</td></tr>`).join("")||"<tr><td class=muted>No data yet</td></tr>"}</table>
+   <h2 style="margin-top:18px">Recent reviews</h2>${d.recent_reviews.map(r=>`<div class="small" style="margin:6px 0">${"★".repeat(r.rating)} ${esc(r.comment)}</div>`).join("")||'<p class="muted small">No reviews yet</p>'}</div></div>
+ ${d.pending_ai_recommendations?`<div class="card ai" style="margin-top:16px">✨ You have ${d.pending_ai_recommendations} AI pricing suggestion(s) awaiting your approval in Listings.</div>`:""}`},
+
+async listings(){const r=await api("GET","/merchant/listings");
+ return `<div class="row between"><div><h1>Listings</h1><p class="muted">Offers auto-disable when sold out, past pickup, or past the safe deadline.</p></div><button class="btn" onclick="go('new')">➕ New listing</button></div>
+ <div class="card" style="margin-top:14px;overflow:auto"><table><tr><th>Item</th><th>Status</th><th>Price</th><th>Left</th><th>Pickup</th><th>Actions</th></tr>
+ ${r.data.map(l=>`<tr><td><div class="row"><img src="${esc(l.image_url||"/app/icon.svg")}" style="width:44px;height:44px;border-radius:10px;object-fit:cover"><div><b>${esc(l.title_en)}</b><div class="small muted">${esc(l.title_ar)}</div></div></div></td>
+  <td><span class="pill ${l.status}">${l.status.replace("_"," ")}</span></td><td><b>${l.price.kwd}</b> <s class="muted small">${l.original_price.kwd}</s><div class="small" style="color:var(--em)">-${l.discount_percent}%</div></td>
+  <td>${l.quantity_available}/${l.quantity_total}</td><td class="small">${tm(l.pickup_start)} → ${tm(l.pickup_end)}</td>
+  <td><div class="row" style="flex-wrap:wrap;gap:6px">${l.status==="active"?`<button class="btn sm ghost" onclick="aiPrice(${l.id})">✨ AI price</button><button class="btn sm outline" onclick="addQty(${l.id})">+ Qty</button><button class="btn sm red" onclick="patchL(${l.id},{status:'withdrawn'})">Withdraw</button>`:l.status==="withdrawn"?`<button class="btn sm ghost" onclick="patchL(${l.id},{status:'active'})">Reactivate</button>`:""}</div></td></tr>`).join("")||'<tr><td colspan=6 class="muted">No listings yet.</td></tr>'}</table></div>`},
+
+async new(){const meta=await api("GET","/meta");const me=S.me;const now=new Date();
+ return `<h1>New rescue listing</h1><p class="muted">Takes under a minute. Safety fields are mandatory and always need your confirmation.</p>
+ <div class="grid g2" style="margin-top:16px"><div class="card">
+  <div class="card ai" style="padding:14px"><b>✨ AI listing assistant</b><div class="row" style="margin-top:8px"><input id="aiName" placeholder="e.g. Zaatar manakeesh, 6 pcs"><button class="btn" onclick="aiWrite()">Write</button></div>
+   <div class="small muted" style="margin-top:6px">Generates titles & bilingual descriptions. It never fills allergens, expiry or safety fields.</div></div>
+  <div class="grid g2" style="grid-template-columns:1fr 1fr;gap:12px"><div><label>Title (English)*</label><input id="title_en"></div><div><label>Title (Arabic)*</label><input id="title_ar" dir="rtl"></div></div>
+  <label>Description (English)</label><textarea id="description_en" rows="2"></textarea><label>Description (Arabic)</label><textarea id="description_ar" rows="2" dir="rtl"></textarea>
+  <div class="grid g3" style="gap:12px"><div><label>Category*</label><select id="category">${meta.categories.map(c=>`<option value="${c.slug}">${c.icon} ${esc(c.name_en)}</option>`).join("")}</select></div>
+   <div><label>Type</label><select id="listing_type">${meta.listing_types.map(t=>`<option>${t}</option>`).join("")}</select></div>
+   <div><label>Branch*</label><select id="branch_id">${me.branches.map(b=>`<option value="${b.id}">${esc(b.name_en)}</option>`).join("")}</select></div></div>
+  <div class="grid g4" style="gap:12px"><div><label>Original KWD*</label><input id="original_price_kwd" type="number" step="0.001" value="5.000"></div><div><label>Rescue KWD*</label><input id="price_kwd" type="number" step="0.001" value="2.000"></div>
+   <div><label>Minimum KWD</label><input id="min_price_kwd" type="number" step="0.001" value="1.500"></div><div><label>Quantity*</label><input id="quantity" type="number" value="5"></div></div>
+  <div class="small" id="calc" style="margin-top:6px;color:var(--em);font-weight:700"></div>
+  <div class="grid g3" style="gap:12px"><div><label>Pickup start*</label><input id="pickup_start" type="datetime-local" value="${localInput(now)}"></div>
+   <div><label>Pickup end*</label><input id="pickup_end" type="datetime-local" value="${localInput(new Date(+now+3*36e5))}"></div>
+   <div><label>Safe to eat until*</label><input id="safe_until" type="datetime-local" value="${localInput(new Date(+now+4*36e5))}"></div></div>
+  <div class="grid g3" style="gap:12px"><div><label>Prepared at</label><input id="prepared_at" type="datetime-local" value="${localInput(new Date(+now-36e5))}"></div>
+   <div><label>Storage*</label><select id="storage"><option value="ambient">Room temperature</option><option value="chilled">Chilled 0–5°C</option><option value="hot_held">Hot-held</option><option value="frozen">Frozen</option></select></div>
+   <div><label>Est. weight per unit (kg)</label><input id="est_weight_kg" type="number" step="0.1" value="0.5"></div></div>
+  <label>Ingredients</label><input id="ingredients" placeholder="Flour, butter, …">
+ </div><div class="card"><h2>🛡️ Food safety</h2>
+  <label>Allergens present*</label><div class="chips">${meta.allergens.map(a=>`<label><input type="checkbox" name="alg" value="${a}"> ${a}</label>`).join("")}</div>
+  <label class="check"><input type="checkbox" id="allergens_declared"> I have declared all allergens (or confirm none are present)</label>
+  <label>Dietary</label><div class="chips">${meta.dietary.map(a=>`<label><input type="checkbox" name="diet" value="${a}"> ${a.replace("_"," ")}</label>`).join("")}</div>
+  <label class="check"><input type="checkbox" id="donation_eligible"> Eligible for charity donation if unsold</label>
+  <label class="check"><input type="checkbox" id="is_flash"> Flash sale</label>
+  <div style="background:#FEF2F2;border-radius:12px;padding:12px;margin-top:12px"><label class="check" style="margin:0"><input type="checkbox" id="safety_confirmed"> <span>I confirm this food is safe for consumption, has been stored correctly, is within its safe period, and is <b>not plate leftovers or previously served food</b>.</span></label></div>
+  <div id="err" style="color:var(--red);font-weight:600;margin-top:10px"></div>
+  <button class="btn" style="width:100%;margin-top:14px;padding:13px" onclick="publish()" ${me.status!=="approved"?"disabled":""}>Publish rescue offer</button>
+  <p class="small muted">Followers and nearby customers are alerted (respecting their quiet hours and daily caps).</p></div></div>`},
+
+async orders(){const r=await api("GET","/merchant/orders");
+ return `<h1>Orders</h1><div class="card" style="margin-top:14px;overflow:auto"><table><tr><th>Code</th><th>Status</th><th>Items</th><th>Total</th><th>Pickup by</th><th></th></tr>
+ ${r.data.map(o=>`<tr><td><b>${esc(o.code)}</b></td><td><span class="pill ${o.status}">${o.status.replace("_"," ")}</span></td><td class="small">${o.items.map(i=>i.quantity+"× "+esc(i.title_en)).join(", ")}</td><td>${o.total.kwd}</td><td class="small">${tm(o.pickup_deadline)}</td>
+  <td>${["paid","confirmed"].includes(o.status)?`<button class="btn sm ghost" onclick="ready(${o.id})">Mark ready</button>`:""}</td></tr>`).join("")||'<tr><td colspan=6 class="muted">No orders yet</td></tr>'}</table></div>`},
+
+async redeem(){return `<h1>Redeem pickup</h1><p class="muted">Scan the customer's QR code or enter the order code + 6-digit PIN.</p>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h2>📷 Scan QR</h2><video id="cam" style="width:100%;border-radius:14px;background:#0F172A;aspect-ratio:4/3" muted playsinline></video>
+  <div class="row" style="margin-top:10px"><button class="btn" onclick="scan()">Start camera</button><span class="small muted" id="camnote">Uses the browser BarcodeDetector where supported.</span></div>
+  <label>…or paste QR payload</label><input id="qr" placeholder="FOODSAVE:FS-XXXXXX:…"><button class="btn ghost" style="margin-top:8px" onclick="redeem({qr_payload:$('#qr').value})">Redeem QR</button></div>
+ <div class="card"><h2>🔢 Order code + PIN</h2><label>Order code</label><input id="oc" placeholder="FS-XXXXXX" style="text-transform:uppercase"><label>PIN</label><input id="pin" inputmode="numeric" maxlength="6" placeholder="6 digits">
+  <button class="btn" style="width:100%;margin-top:14px;padding:13px" onclick="redeem({order_code:$('#oc').value,pin:$('#pin').value})">Confirm collection</button><div id="rres" style="margin-top:14px"></div></div></div>`},
+
+async ai(){const f=await api("GET","/merchant/ai/forecast?days=7");const mx=Math.max(1,...f.days.map(d=>d.upper));
+ return `<h1>✨ AI insights</h1><p class="muted">Predictions are estimates (method: <code>${esc(f.method)}</code>). ${f.history_is_demo?"<b>Based on demo history.</b>":""} Import real sales history for better accuracy.</p>
+ <div class="grid g2" style="margin-top:16px"><div class="card"><h2>Predicted surplus — next 7 days</h2><div class="bar" style="margin-bottom:26px;height:190px">${f.days.map(d=>`<div style="height:${(d.predicted_surplus_units/mx*100).toFixed(0)}%;${d.context.weekend?"background:linear-gradient(#F59E0B,#B45309)":""}" title="range ${d.lower}–${d.upper}"><b>${d.predicted_surplus_units}</b><span>${new Date(d.day).toLocaleDateString("en",{weekday:"short"})}</span></div>`).join("")}</div>
+  <table><tr><th>Day</th><th>Predicted surplus</th><th>Range</th><th>Suggested listing qty</th><th>Context</th></tr>${f.days.map(d=>`<tr><td>${d.day}</td><td><b>${d.predicted_surplus_units}</b></td><td class="small">${d.lower}–${d.upper}</td><td><b style="color:var(--em)">${d.recommended_listing_quantity}</b></td><td class="small">${[d.context.weekend&&"weekend",d.context.ramadan&&"Ramadan",d.context.holiday].filter(Boolean).join(", ")||"—"}</td></tr>`).join("")}</table></div>
+ <div class="card ai"><h2>Insights from your measured history</h2>${f.insights.map(i=>`<p>💡 ${esc(i)}</p>`).join("")}${f.explanation.map(i=>`<p class="small muted">${esc(i)}</p>`).join("")}
+  <h2 style="margin-top:16px">Measured (not predicted)</h2><p class="small">Avg prepared/day: <b>${f.history_summary.avg_prepared}</b> · Avg unsold/day: <b>${f.history_summary.avg_unsold}</b> · Unsold rate: <b>${(f.history_summary.measured_unsold_rate*100).toFixed(1)}%</b></p>
+  <p class="small muted">${esc(f.disclaimer)}</p></div></div>`},
+
+async account(){const m=await api("GET","/merchant/me");
+ return `<h1>${esc(m.name_en)}</h1><p class="muted" dir="rtl" style="text-align:left">${esc(m.name_ar)}</p>
+ <div class="grid g2" style="margin-top:14px"><div class="card"><h2>Business details</h2><table>${[["Status",`<span class="pill ${m.status}">${m.status}</span>`],["Category",m.category],["Commercial registration",m.commercial_registration],["Food license",m.food_license_number],["Representative",m.representative_name],["Email",m.email],["Phone",m.phone],["Rating",`★ ${m.rating} (${m.rating_count})`]].map(([k,v])=>`<tr><td class="muted">${k}</td><td>${k==="Status"?v:esc(v)}</td></tr>`).join("")}</table></div>
+ <div class="card"><h2>Branches</h2>${m.branches.map(b=>`<p><b>${esc(b.name_en)}</b><br><span class="small muted">${esc(b.area?.name_en||"")}, ${esc(b.governorate.name_en)} · ${b.lat.toFixed(4)}, ${b.lng.toFixed(4)}</span></p>`).join("")}
+  <h2 style="margin-top:16px">Verification documents</h2>${m.documents.map(d=>`<p class="small">📄 ${esc(d.doc_type)} — ${esc(d.name)} <span class="pill ${d.status}">${d.status}</span></p>`).join("")||'<p class="small muted">None uploaded</p>'}
+  <label>Upload document (PDF/JPG/PNG, max 5 MB)</label><div class="row"><select id="dt" style="width:200px"><option>commercial_registration</option><option>food_license</option><option>civil_id</option><option>other</option></select><input type="file" id="df" accept=".pdf,.jpg,.jpeg,.png"></div>
+  <button class="btn ghost" style="margin-top:10px" onclick="uploadDoc()">Upload</button></div></div>`},
+
+async register(){const meta=await api("GET","/meta");return `<h1>Register your business</h1><p class="muted">Restaurants, supermarkets, bakeries, hotels, cafés, caterers and food suppliers in Kuwait.</p>
+ <div class="card" style="margin-top:14px;max-width:820px"><div class="grid g2" style="grid-template-columns:1fr 1fr;gap:12px">
+  ${[["name_en","Business name (English)"],["name_ar","Business name (Arabic)"],["commercial_registration","Commercial registration no."],["food_license_number","Food business license no."],["representative_name","Authorized representative"],["email","Business email"],["phone","Mobile (+965)"],["settlement_iban","Settlement IBAN (KW…)"]].map(([k,l])=>`<div><label>${l}</label><input id="r_${k}" ${k==="name_ar"?'dir="rtl"':""}></div>`).join("")}
+  <div><label>Category</label><select id="r_category">${["restaurant","supermarket","grocery","bakery","hotel","cafe","catering","cloud_kitchen","supplier","hypermarket","cooperative"].map(c=>`<option>${c}</option>`).join("")}</select></div>
+  <div><label>Governorate</label><select id="r_gov">${meta.governorates.map(g=>`<option value="${g.id}" data-lat="${g.lat}" data-lng="${g.lng}">${esc(g.name_en)}</option>`).join("")}</select></div>
+  <div><label>Branch latitude</label><input id="r_lat" value="29.3375"></div><div><label>Branch longitude</label><input id="r_lng" value="48.0013"></div></div>
+  <label>Collection instructions</label><input id="r_ci" placeholder="e.g. Counter 2, show QR code">
+  <label class="check"><input type="checkbox" id="r_agree"> I accept the FoodSave Kuwait merchant agreement.</label>
+  <label class="check"><input type="checkbox" id="r_safety"> I declare that we will only list safe food that complies with applicable Kuwait food-safety requirements.</label>
+  <div id="rerr" style="color:var(--red);font-weight:600"></div><button class="btn" style="margin-top:12px;padding:13px 22px" onclick="registerBiz()">Submit for verification</button></div>`}
+};
+
+async function render(){shell('<p class="muted">Loading…</p>');try{shell(await Pages[S.page]());if(S.page==="new")wireCalc()}catch(e){if(e.status===401)return logout();shell(`<div class="banner">${esc(e.message)}</div>`)}}
+function wireCalc(){const f=()=>{const o=+$("#original_price_kwd").value,p=+$("#price_kwd").value;$("#calc").textContent=o>0?`Customer saves KWD ${(o-p).toFixed(3)} · ${Math.round((o-p)*100/o)}% off`:""};["original_price_kwd","price_kwd"].forEach(i=>$("#"+i).oninput=f);f()}
+async function exportCsv(){const r=await api("GET","/merchant/reports/orders.csv",null,true);const b=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="foodsave-orders.csv";a.click()}
+async function patchL(id,body){try{await api("PATCH","/merchant/listings/"+id,body);toast("Updated");render()}catch(e){toast(e.message)}}
+function addQty(id){const n=prompt("Add how many units?","1");if(n)patchL(id,{quantity_add:+n})}
+async function aiPrice(id){try{const r=await api("POST","/merchant/ai/pricing/"+id);
+ if(confirm(`✨ AI suggests KWD ${(r.recommended_price_fils/1000).toFixed(3)} (${r.recommended_discount_pct}% off)\n\n• ${r.reasons.join("\n• ")}\n\nApprove this price?`)){await api("POST",`/merchant/ai/recommendations/${r.recommendation_id}/approve`);toast("Price updated")}
+ else{await api("POST",`/merchant/ai/recommendations/${r.recommendation_id}/reject`);toast("Suggestion rejected")}render()}catch(e){toast(e.message)}}
+async function aiWrite(){try{const r=await api("POST","/merchant/ai/listing-writer",{product_name:$("#aiName").value||"Surplus meal"});["title_en","title_ar","description_en","description_ar"].forEach(k=>$("#"+k).value=r[k]);$("#category").value=r.suggested_category;toast(`Drafted with ${r.engine} engine — please review`)}catch(e){toast(e.message)}}
+async function publish(){const v=id=>$("#"+id).value;const body={branch_id:+v("branch_id"),category:v("category"),title_en:v("title_en"),title_ar:v("title_ar"),description_en:v("description_en"),description_ar:v("description_ar"),
+ listing_type:v("listing_type"),original_price_kwd:+v("original_price_kwd"),price_kwd:+v("price_kwd"),min_price_kwd:+v("min_price_kwd"),quantity:+v("quantity"),est_weight_kg:+v("est_weight_kg"),
+ pickup_start:toKw(v("pickup_start")),pickup_end:toKw(v("pickup_end")),safe_until:toKw(v("safe_until")),prepared_at:v("prepared_at")?toKw(v("prepared_at")):null,storage:v("storage"),ingredients:v("ingredients"),
+ allergens:[...document.querySelectorAll("[name=alg]:checked")].map(x=>x.value),dietary:[...document.querySelectorAll("[name=diet]:checked")].map(x=>x.value),
+ allergens_declared:$("#allergens_declared").checked,donation_eligible:$("#donation_eligible").checked,is_flash:$("#is_flash").checked,safety_confirmed:$("#safety_confirmed").checked,image_url:"/assets/food/rescue-bag.jpg"};
+ try{const r=await api("POST","/merchant/listings",body);toast(`Published! ${r.customers_alerted} customers alerted`);go("listings")}catch(e){$("#err").textContent=e.message}}
+async function ready(id){try{await api("POST",`/merchant/orders/${id}/ready`);toast("Customer notified");render()}catch(e){toast(e.message)}}
+async function redeem(body){try{const r=await api("POST","/merchant/pickup/redeem",body);$("#rres")&&($("#rres").innerHTML=`<div class="card ai">✅ <b>${esc(r.order.code)}</b> collected — ${r.order.items.map(i=>i.quantity+"× "+esc(i.title_en)).join(", ")}</div>`);toast("Order collected ✅")}catch(e){toast(e.message);$("#rres")&&($("#rres").innerHTML=`<div class="banner">${esc(e.message)}</div>`)}}
+async function scan(){if(!("BarcodeDetector" in window)){$("#camnote").textContent="QR scanning not supported in this browser — enter code + PIN instead.";return}
+ const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});const v=$("#cam");v.srcObject=st;await v.play();const det=new BarcodeDetector({formats:["qr_code"]});
+ const loop=async()=>{if(!v.srcObject)return;const c=await det.detect(v).catch(()=>[]);if(c[0]?.rawValue?.startsWith("FOODSAVE:")){st.getTracks().forEach(t=>t.stop());v.srcObject=null;redeem({qr_payload:c[0].rawValue})}else requestAnimationFrame(loop)};loop()}
+async function uploadDoc(){const f=$("#df").files[0];if(!f)return toast("Choose a file");const fd=new FormData();fd.append("doc_type",$("#dt").value);fd.append("file",f);
+ const r=await fetch("/api/v1/merchant/documents",{method:"POST",headers:{Authorization:"Bearer "+S.token},body:fd});const j=await r.json();r.ok?(toast("Uploaded"),render()):toast(j.error?.message||"Upload failed")}
+async function registerBiz(){const v=k=>$("#r_"+k).value;try{await api("POST","/merchant/register",{name_en:v("name_en"),name_ar:v("name_ar"),category:v("category"),commercial_registration:v("commercial_registration"),food_license_number:v("food_license_number"),
+ representative_name:v("representative_name"),email:v("email"),phone:v("phone"),settlement_iban:v("settlement_iban")||null,accept_agreement:$("#r_agree").checked,food_safety_declaration:$("#r_safety").checked,
+ branch:{governorate_id:+v("gov"),lat:+v("lat"),lng:+v("lng"),collection_instructions:v("ci")}});toast("Submitted for verification");boot()}catch(e){$("#rerr").textContent=e.message}}
+
+async function boot(){if(!S.token)return loginView();
+ try{S.me=await api("GET","/merchant/me");render()}catch(e){if(e.status===401)return logout();if(e.code==="no_merchant"){S.page="register";S.me=null;shell(await Pages.register())}else loginView(e.message)}}
+boot();
+</script>
+</body>
+</html>

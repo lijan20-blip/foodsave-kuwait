@@ -1,0 +1,11 @@
+Copyright (c) 2026 FoodSave Kuwait. All rights reserved.
+
+This software and its documentation are proprietary. No part may be copied, modified, distributed or used except
+under a written agreement with the copyright holder.
+
+Third-party components included in this repository keep their own licenses:
+- Inter font (SIL Open Font License 1.1) — web-app/vendor/fonts/LICENSE-inter.txt
+- Tajawal font (SIL Open Font License 1.1) — web-app/vendor/fonts/LICENSE-tajawal.txt
+- qrcode-generator by Kazuhiko Arase (MIT) — web-app/vendor/qrcode.js
+- Python and Dart dependencies are installed from their registries under their respective licenses.
+Food illustrations and merchant logo placeholders in assets/ are original works created for this project.

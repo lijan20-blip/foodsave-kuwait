@@ -1,0 +1,66 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: foodsave_test }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install -r backend/requirements-dev.txt
+      - name: Tests (SQLite)
+        run: cd backend && pytest -q
+      - name: Tests (PostgreSQL)
+        run: cd backend && pytest -q
+        env: { TEST_DATABASE_URL: "postgresql+psycopg2://postgres:postgres@localhost:5432/foodsave_test" }
+      - name: Migrations apply cleanly
+        run: cd backend && DATABASE_URL=sqlite:////tmp/m.sqlite alembic upgrade head
+      - name: AI service tests
+        run: cd ai-service && pip install -r requirements.txt && pytest -q
+      - name: Dependency vulnerability scan
+        run: pip install pip-audit && pip-audit -r backend/requirements.txt || true
+      - name: UI end-to-end (Playwright)
+        run: |
+          python -m playwright install --with-deps chromium
+          cd backend && python -m app.seed --fresh && (uvicorn app.main:app --port 8000 &) && sleep 4
+          cd .. && python tools/e2e_screenshots.py && python tools/e2e_portals.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: screenshots, path: docs/screenshots }
+
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - working-directory: mobile-app
+        env:
+          ALLOW_CLEARTEXT: ${{ vars.API_BASE == '' || startsWith(vars.API_BASE, 'http:') }}
+        run: |
+          bash tool/prepare_platforms.sh "${{ secrets.MAPS_API_KEY }}"
+          flutter analyze --no-fatal-infos
+          flutter test
+          flutter build apk --release --dart-define=API_BASE=${{ vars.API_BASE || 'http://10.0.2.2:8000' }}
+          flutter build appbundle --release --dart-define=API_BASE=${{ vars.API_BASE || 'http://10.0.2.2:8000' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foodsave-kuwait-android
+          path: |
+            mobile-app/build/app/outputs/flutter-apk/app-release.apk
+            mobile-app/build/app/outputs/bundle/release/app-release.aab
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env && docker compose build

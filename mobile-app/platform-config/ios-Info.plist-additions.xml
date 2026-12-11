@@ -1,0 +1,10 @@
+<!-- Merge into ios/Runner/Info.plist -->
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>FoodSave Kuwait uses your location to show surplus food offers near you.</string>
+<key>NSFaceIDUsageDescription</key>
+<string>Unlock FoodSave Kuwait with Face ID.</string>
+<key>CFBundleLocalizations</key>
+<array><string>en</string><string>ar</string></array>
+<key>CFBundleURLTypes</key>
+<array><dict><key>CFBundleURLSchemes</key><array><string>foodsave</string></array></dict></array>
+<!-- Google Maps: in ios/Runner/AppDelegate.swift add  GMSServices.provideAPIKey("YOUR_KEY")  before GeneratedPluginRegistrant -->

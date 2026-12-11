@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FoodSave Kuwait — Admin</title>
+<link rel="icon" href="/app/icon.svg">
+<style>
+@font-face{font-family:Inter;font-weight:400;src:url(/app/vendor/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;src:url(/app/vendor/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:800;src:url(/app/vendor/fonts/inter-latin-800-normal.woff2) format('woff2')}
+:root{--em:#059669;--forest:#064E3B;--mint:#D1FAE5;--bg:#F1F5F9;--ink:#0F172A;--red:#DC2626;--muted:#64748B;--line:#E2E8F0}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink)}button,input,select{font:inherit}
+.layout{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+aside{background:#0F172A;color:#CBD5E1;padding:20px 14px;position:sticky;top:0;height:100vh;overflow:auto}
+aside .brand{color:#fff;font-weight:800;margin-bottom:22px;display:flex;gap:10px;align-items:center}
+aside .brand i{width:34px;height:34px;border-radius:10px;background:var(--em);display:grid;place-items:center;font-style:normal}
+aside button{display:flex;gap:10px;width:100%;border:0;background:none;color:inherit;padding:10px 12px;border-radius:10px;cursor:pointer;font-weight:600;text-align:left}
+aside button.on,aside button:hover{background:#1E293B;color:#fff}
+main{padding:24px 28px}h1{margin:0 0 4px;font-size:24px}h2{font-size:16px;margin:0 0 12px}
+.muted{color:var(--muted)}.small{font-size:12.5px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1fr 1fr}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}aside{position:static;height:auto}.g4,.g2{grid-template-columns:1fr 1fr}}
+.card{background:#fff;border-radius:16px;padding:16px;border:1px solid var(--line)}
+.kpi .v{font-size:24px;font-weight:800;margin-top:4px}.kpi .l{font-size:12.5px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:9px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid #F1F5F9;vertical-align:top}
+.pill{font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--mint);color:var(--forest);white-space:nowrap}
+.pill.pending,.pill.open,.pill.investigating,.pill.paid,.pill.confirmed{background:#FEF3C7;color:#92400E}.pill.rejected,.pill.suspended,.pill.refunded,.pill.cancelled{background:#FEE2E2;color:#991B1B}
+.btn{border:0;border-radius:10px;padding:7px 11px;font-weight:700;font-size:12.5px;background:var(--em);color:#fff;cursor:pointer}.btn.red{background:#FEE2E2;color:var(--red)}.btn.gray{background:#E2E8F0;color:var(--ink)}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.seg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer;font-weight:600;font-size:13px}.seg button.on{background:var(--ink);color:#fff}
+.toast{position:fixed;top:16px;right:16px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;z-index:9}
+.login{min-height:100vh;display:grid;place-items:center;background:#0F172A}.login .card{width:min(400px,92vw);padding:26px}
+input,select{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px}label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px}.bars div{flex:1;background:var(--em);border-radius:4px 4px 0 0;min-height:2px}
+pre{white-space:pre-wrap;font-size:11.5px;margin:0;color:var(--muted)}
+</style>
+</head>
+<body><div id="app"></div>
+<script>
+"use strict";
+const S={token:localStorage.getItem("fs_atoken"),page:"overview",f:null,role:null};
+const $=s=>document.querySelector(s);const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tm=iso=>iso?new Date(iso).toLocaleString("en-KW",{timeZone:"Asia/Kuwait",dateStyle:"medium",timeStyle:"short"}):"—";
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+async function api(method,path,body){const r=await fetch("/api/v1"+path,{method,headers:{"Content-Type":"application/json",...(S.token?{Authorization:"Bearer "+S.token}:{})},body:body?JSON.stringify(body):undefined});
+ const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error?.message||"Request failed");e.status=r.status;throw e}return j}
+function loginView(msg){$("#app").innerHTML=`<div class="login"><div class="card"><b style="font-size:18px">🌱 FoodSave Kuwait · Admin</b><p class="muted small">Restricted area. All actions are audit-logged.</p>
+ <label>Email</label><input id="lg" value="superadmin@demo.foodsave.kw"><label>Password</label><input id="pw" type="password" value="Demo@12345">${msg?`<p style="color:var(--red)">${esc(msg)}</p>`:""}
+ <button class="btn" style="width:100%;padding:12px;margin-top:14px" onclick="login()">Sign in</button><p class="small muted">Demo: superadmin@ / admin@ / support@demo.foodsave.kw · Demo@12345.<br>Production: enforce MFA at the identity layer (see docs/SECURITY.md).</p></div></div>`}
+async function login(){try{const r=await api("POST","/auth/login",{login:$("#lg").value,password:$("#pw").value});if(!["admin","super_admin","support"].includes(r.user.role))throw new Error("Not an admin account");
+ S.token=r.token;S.role=r.user.role;localStorage.setItem("fs_atoken",r.token);render()}catch(e){loginView(e.message)}}
+function go(p,f=null){S.page=p;S.f=f;render()}
+function shell(c){const nav=[["overview","📊","Overview"],["merchants","🏪","Merchants"],["listings","🍱","Listings"],["safety","🛡️","Food safety"],["orders","🧾","Orders & refunds"],["payments","💳","Payments"],["users","👥","Users"],["charities","🤝","Charities"],["support","🎧","Support"],["directory","📇","Directory"],["audit","📜","Audit log"],["push","🔔","Push log"],["settings","⚙️","Settings"]];
+ $("#app").innerHTML=`<div class="layout"><aside><div class="brand"><i>🌱</i>FoodSave Admin</div>${nav.map(([k,e,l])=>`<button class="${S.page===k?"on":""}" onclick="go('${k}')">${e} ${l}</button>`).join("")}
+ <button onclick="localStorage.removeItem('fs_atoken');S.token=null;loginView()">↩ Sign out</button></aside><main>${c}</main></div>`}
+const filt=(opts,cur,page)=>`<div class="seg">${opts.map(o=>`<button class="${(cur||"")===o?"on":""}" onclick="go('${page}','${o}')">${o||"all"}</button>`).join("")}</div>`;
+const P={
+async overview(){const d=await api("GET","/admin/dashboard");const mx=Math.max(1,...d.daily_orders.map(x=>x.orders));
+ return `<div style="display:flex;justify-content:space-between;align-items:center"><div><h1>Kuwait operations</h1><p class="muted">Live platform overview</p></div><button class="btn" onclick="runJobs()">▶ Run scheduler jobs</button></div>
+ <div class="grid g4">${[["Customers",d.users.customers],["Approved merchants",d.merchants.approved],["Pending verification",d.merchants.pending],["Active listings",d.listings.active],["Orders collected",d.orders.collected],["Pending collection",d.orders.pending_collection],["GMV (collected)",d.gmv.display],["Commission",d.commission.display],
+  ["Meals rescued",d.impact.meals_rescued],["Food saved",d.impact.food_saved_kg+" kg"],["CO₂e avoided (est.)",d.impact.co2e_avoided_kg+" kg"],["Open safety reports",d.open_safety_reports]].map(([l,v])=>`<div class="card kpi"><div class="l">${l}</div><div class="v">${esc(v)}</div></div>`).join("")}</div>
+ <div class="grid g2" style="margin-top:14px"><div class="card"><h2>Orders per day (30d)</h2><div class="bars">${d.daily_orders.map(x=>`<div title="${x.date}: ${x.orders}" style="height:${x.orders/mx*100}%"></div>`).join("")}</div></div>
+ <div class="card"><h2>By governorate</h2><table><tr><th>Governorate</th><th>Orders</th><th>GMV (KWD)</th></tr>${d.by_governorate.map(g=>`<tr><td>${esc(g.name)}</td><td>${g.orders}</td><td>${g.gmv_kwd}</td></tr>`).join("")}</table></div></div>
+ <p class="small muted">Impact figures count fulfilled orders and completed donations only; CO₂e uses a configurable factor (${d.impact.methodology.co2e_kg_per_kg_food} kg CO₂e/kg) and is an estimate.</p>`},
+async merchants(){const r=await api("GET","/admin/merchants"+(S.f?"?status="+S.f:""));
+ return `<h1>Merchants</h1>${filt(["","pending","approved","rejected","suspended"],S.f,"merchants")}<div class="card"><table><tr><th>Business</th><th>Category</th><th>CR / License</th><th>Docs</th><th>Status</th><th>Actions</th></tr>
+ ${r.data.map(m=>`<tr><td><b>${esc(m.name_en)}</b><div class="small muted">${esc(m.name_ar)} · ${esc(m.email)}</div></td><td>${esc(m.category)}</td><td class="small">${esc(m.commercial_registration)}<br>${esc(m.food_license_number)}</td>
+ <td class="small">${m.documents.map(d=>esc(d.doc_type)).join(", ")||"—"}</td><td><span class="pill ${m.status}">${m.status}</span>${m.rejection_reason?`<div class="small muted">${esc(m.rejection_reason)}</div>`:""}</td>
+ <td>${m.status==="pending"?`<button class="btn" onclick="mdec(${m.id},'approve')">Approve</button> <button class="btn red" onclick="mdec(${m.id},'reject')">Reject</button>`:m.status==="approved"?`<button class="btn red" onclick="mdec(${m.id},'suspend')">Suspend</button>`:`<button class="btn gray" onclick="mdec(${m.id},'reinstate')">Reinstate</button>`}</td></tr>`).join("")}</table></div>`},
+async listings(){const r=await api("GET","/admin/listings"+(S.f?"?status="+S.f:""));
+ return `<h1>Listings moderation</h1>${filt(["","active","suspended","sold_out","expired"],S.f,"listings")}<div class="card"><table><tr><th>Item</th><th>Merchant</th><th>Price</th><th>Qty</th><th>Safe until</th><th>Status</th><th></th></tr>
+ ${r.data.map(l=>`<tr><td><b>${esc(l.title_en)}</b><div class="small muted">${l.allergens.join(", ")||"no allergens"} · ${l.storage}</div></td><td>${esc(l.merchant.name_en)}</td><td>${l.price.kwd}</td><td>${l.quantity_available}/${l.quantity_total}</td><td class="small">${tm(l.safe_until)}</td>
+ <td><span class="pill ${l.status}">${l.status}</span></td><td>${l.status==="suspended"?`<button class="btn gray" onclick="lsus(${l.id},'reinstate')">Reinstate</button>`:`<button class="btn red" onclick="lsus(${l.id},'suspend')">Suspend</button> <button class="btn red" onclick="recall(${l.id})">Recall</button>`}</td></tr>`).join("")}</table></div>`},
+async safety(){const r=await api("GET","/admin/food-safety-reports");
+ return `<h1>Food safety reports</h1><p class="muted">Food safety takes priority over sales. Recalls notify every buyer of the item.</p><div class="card"><table><tr><th>#</th><th>Listing</th><th>Reason</th><th>Details</th><th>Status</th><th>Actions</th></tr>
+ ${r.data.map(x=>`<tr><td>${x.id}</td><td><b>${esc(x.listing.title_en)}</b><div class="small muted">${esc(x.listing.merchant)} · ${x.listing.status}</div></td><td>${esc(x.reason)}</td><td class="small">${esc(x.details)}</td><td><span class="pill ${x.status}">${x.status}</span></td>
+ <td>${x.status!=="resolved"?`<button class="btn gray" onclick="rep(${x.id},'investigating',false)">Investigate</button> <button class="btn red" onclick="rep(${x.id},'investigating',true)">Suspend listing</button> <button class="btn" onclick="rep(${x.id},'resolved',false)">Resolve</button>`:esc(x.resolution||"")}</td></tr>`).join("")||'<tr><td colspan=6 class="muted">No reports 🎉</td></tr>'}</table></div>`},
+async orders(){const r=await api("GET","/admin/orders"+(S.f?"?status="+S.f:""));
+ return `<h1>Orders & refunds</h1>${filt(["","paid","confirmed","collected","refunded","cancelled"],S.f,"orders")}<div class="card"><table><tr><th>Code</th><th>Merchant</th><th>Total</th><th>Status</th><th>Created</th><th></th></tr>
+ ${r.data.map(o=>`<tr><td><b>${esc(o.code)}</b></td><td>${esc(o.merchant.name_en)}</td><td>${o.total.kwd}</td><td><span class="pill ${o.status}">${o.status}</span></td><td class="small">${tm(o.created_at)}</td><td>${["paid","confirmed","ready"].includes(o.status)?`<button class="btn red" onclick="refund(${o.id})">Refund / cancel</button>`:""}</td></tr>`).join("")}</table></div>`},
+async payments(){const r=await api("GET","/admin/payments");
+ return `<h1>Payments</h1><p class="muted">Provider-hosted payments with signed, idempotent webhooks. No card data is stored.</p><div class="grid g2"><div class="card"><h2>Payments</h2><table><tr><th>Ref</th><th>Method</th><th>Amount</th><th>Status</th></tr>${r.data.map(p=>`<tr><td class="small">${esc(p.ref)}</td><td>${p.method}</td><td>${p.amount.kwd}</td><td><span class="pill ${p.status}">${p.status}</span></td></tr>`).join("")||'<tr><td class=muted colspan=4>None yet</td></tr>'}</table></div>
+ <div class="card"><h2>Refunds</h2><table><tr><th>Order</th><th>Amount</th><th>Reason</th></tr>${r.refunds.map(x=>`<tr><td>${x.order_id}</td><td>${x.amount.kwd}</td><td class="small">${esc(x.reason)}</td></tr>`).join("")||'<tr><td class=muted colspan=3>None</td></tr>'}</table>
+ <h2 style="margin-top:16px">Settlements</h2><button class="btn" onclick="settle()">Generate settlements (last 30 days)</button><div id="st"></div></div></div>`},
+async users(){const r=await api("GET","/admin/users"+(S.f?"?role="+S.f:""));
+ return `<h1>Users</h1>${filt(["","customer","merchant","merchant_staff","charity","support","admin","super_admin"],S.f,"users")}<div class="card"><table><tr><th>Name</th><th>Contact</th><th>Role</th><th>Active</th><th></th></tr>
+ ${r.data.map(u=>`<tr><td>${esc(u.name)}</td><td class="small">${esc(u.email||"")} ${esc(u.phone||"")}</td><td>${u.role}</td><td>${u.is_active?"✅":"⛔"}</td><td><button class="btn ${u.is_active?"red":"gray"}" onclick="uact(${u.id},${!u.is_active})">${u.is_active?"Deactivate":"Activate"}</button></td></tr>`).join("")}</table></div>`},
+async charities(){const r=await api("GET","/admin/charities");
+ return `<h1>Charity partners</h1><p class="muted">Only verified charities can request donations. Beneficiary data is never collected.</p><div class="card"><table><tr><th>Name</th><th>License</th><th>Status</th><th></th></tr>${r.data.map(c=>`<tr><td><b>${esc(c.name_en)}</b><div class="small muted">${esc(c.name_ar)}</div></td><td>${esc(c.license_number)}</td><td><span class="pill ${c.status}">${c.status}</span></td>
+ <td>${c.status!=="approved"?`<button class="btn" onclick="cdec(${c.id},'approve')">Approve</button>`:`<button class="btn red" onclick="cdec(${c.id},'suspend')">Suspend</button>`}</td></tr>`).join("")}</table></div>`},
+async support(){const r=await api("GET","/admin/support-tickets");return `<h1>Support tickets</h1><div class="card"><table><tr><th>#</th><th>Kind</th><th>Subject</th><th>Order</th><th>Status</th><th>Created</th></tr>${r.data.map(t=>`<tr><td>${t.id}</td><td>${t.kind}</td><td><b>${esc(t.subject)}</b><div class="small muted">${esc(t.body)}</div></td><td>${t.order_id||"—"}</td><td><span class="pill ${t.status}">${t.status}</span></td><td class="small">${tm(t.created_at)}</td></tr>`).join("")||'<tr><td colspan=6 class=muted>No tickets</td></tr>'}</table></div>`},
+async directory(){const r=await api("GET","/admin/directory");return `<h1>Business directory</h1><p class="muted">Unclaimed records from authorized imports. They can never publish offers until a verified merchant claims them. Never import scraped or unauthorized data.</p>
+ <div class="card"><label>Import CSV (name,category,governorate,area,source)</label><input type="file" id="csv" accept=".csv"><button class="btn" style="margin-top:8px" onclick="importCsv()">Import</button></div>
+ <div class="card" style="margin-top:14px"><table><tr><th>Name</th><th>Category</th><th>Area</th><th>Source</th><th>Status</th></tr>${r.data.map(d=>`<tr><td>${esc(d.name)}</td><td>${esc(d.category)}</td><td>${esc(d.area||"")}, ${esc(d.governorate||"")}</td><td class="small">${esc(d.source)}</td><td><span class="pill">${d.status}</span></td></tr>`).join("")}</table></div>`},
+async audit(){const r=await api("GET","/admin/audit-logs");return `<h1>Security audit log</h1><div class="card"><table><tr><th>When</th><th>Actor</th><th>Action</th><th>Entity</th><th>IP</th><th>Meta</th></tr>${r.data.map(a=>`<tr><td class="small">${tm(a.at)}</td><td>${a.actor_id??"—"}</td><td><b>${esc(a.action)}</b></td><td>${esc(a.entity)} ${a.entity_id??""}</td><td class="small">${esc(a.ip||"")}</td><td><pre>${esc(JSON.stringify(a.meta))}</pre></td></tr>`).join("")}</table></div>`},
+async push(){const r=await api("GET","/admin/push-logs");return `<h1>Push notification log</h1><p class="muted">"simulated" = no FCM credentials configured. Marketing pushes respect quiet hours and daily caps.</p><div class="card"><table><tr><th>When</th><th>User</th><th>Status</th><th>Message</th></tr>${r.data.map(p=>`<tr><td class="small">${tm(p.at)}</td><td>${p.user_id}</td><td><span class="pill ${p.status.startsWith("suppressed")?"pending":""}">${p.status}</span></td><td><b>${esc(p.payload.title)}</b><div class="small muted">${esc(p.payload.body)}</div></td></tr>`).join("")}</table></div>`},
+async settings(){const r=await api("GET","/admin/settings");return `<h1>Application settings</h1><p class="muted">Commission, subscription plans, tax treatment, donations and cash-on-pickup toggles. Editing requires super-admin.</p>
+ <div class="grid g2">${Object.entries(r).map(([k,v])=>`<div class="card"><h2>${esc(k)}</h2><pre style="color:var(--ink)">${esc(JSON.stringify(v,null,2))}</pre></div>`).join("")}</div>`}
+};
+async function render(){if(!S.token)return loginView();shell('<p class="muted">Loading…</p>');try{shell(await P[S.page]())}catch(e){if(e.status===401||e.status===403){localStorage.removeItem("fs_atoken");S.token=null;return loginView(e.message)}shell(`<div class="card" style="color:var(--red)">${esc(e.message)}</div>`)}}
+const act=async(fn,msg)=>{try{await fn();toast(msg||"Done");render()}catch(e){toast(e.message)}};
+function mdec(id,d){const reason=["reject","suspend"].includes(d)?prompt("Reason (shared with merchant):"):null;if(["reject","suspend"].includes(d)&&!reason)return;act(()=>api("POST",`/admin/merchants/${id}/decision`,{decision:d,reason}))}
+function lsus(id,d){const reason=d==="suspend"?prompt("Suspension reason:","food safety review"):null;act(()=>api("POST",`/admin/listings/${id}/suspend`,{decision:d,reason}))}
+function recall(id){const reason=prompt("Recall reason (sent to all buyers):");if(reason)act(()=>api("POST","/admin/recalls",{listing_id:id,reason}),"Recall issued")}
+function rep(id,status,sus){const resolution=status==="resolved"?prompt("Resolution notes:"):null;act(()=>api("POST",`/admin/food-safety-reports/${id}`,{status,resolution,suspend_listing:sus}))}
+function refund(id){const reason=prompt("Refund reason:");if(reason)act(()=>api("POST",`/admin/orders/${id}/refund`,{reason}),"Refunded")}
+function uact(id,v){act(()=>api("PATCH","/admin/users/"+id,{is_active:v}))}
+function cdec(id,d){act(()=>api("POST",`/admin/charities/${id}/decision`,{decision:d,reason:d==="suspend"?"admin review":null}))}
+async function runJobs(){try{const r=await api("POST","/admin/jobs/run");toast("Jobs: "+JSON.stringify(r))}catch(e){toast(e.message)}}
+async function settle(){const end=new Date(),start=new Date(+end-30*864e5);try{const r=await api("POST","/admin/settlements/generate",{period_start:start.toISOString(),period_end:end.toISOString()});
+ $("#st").innerHTML=`<table><tr><th>Merchant</th><th>Orders</th><th>Gross</th><th>Commission</th><th>Net</th></tr>${r.data.map(s=>`<tr><td>${s.merchant_id}</td><td>${s.orders}</td><td>${s.gross.kwd}</td><td>${s.commission.kwd}</td><td><b>${s.net.kwd}</b></td></tr>`).join("")}</table>`}catch(e){toast(e.message)}}
+async function importCsv(){const f=$("#csv").files[0];if(!f)return;const fd=new FormData();fd.append("file",f);const r=await fetch("/api/v1/admin/directory/import",{method:"POST",headers:{Authorization:"Bearer "+S.token},body:fd});const j=await r.json();toast(JSON.stringify(j));render()}
+render();
+</script>
+</body></html>

@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+backend/storage/
+*.sqlite-wal
+*.sqlite-shm
+.pytest_cache/
+mobile-app/build/
+mobile-app/.dart_tool/
+mobile-app/android/
+mobile-app/ios/
+mobile-app/.flutter-plugins*
+mobile-app/pubspec.lock
+node_modules/

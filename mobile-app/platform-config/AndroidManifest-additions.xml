@@ -1,0 +1,23 @@
+<!-- Merge into android/app/src/main/AndroidManifest.xml after running `flutter create` -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <application android:label="FoodSave Kuwait" android:usesCleartextTraffic="false">
+        <!-- Google Maps key (restrict it to your package name + SHA-1 in Google Cloud Console) -->
+        <meta-data android:name="com.google.android.geo.API_KEY" android:value="${MAPS_API_KEY}"/>
+        <!-- Deep links: foodsave://listing/123 and https://foodsave.kw/l/123 -->
+        <activity android:name=".MainActivity">
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="foodsave.kw" android:pathPrefix="/l/"/>
+                <data android:scheme="foodsave"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+<!-- For local development against http://10.0.2.2:8000 add android:usesCleartextTraffic="true" in a debug-only manifest. -->
+<!-- MainActivity must extend FlutterFragmentActivity for local_auth (biometrics). -->
