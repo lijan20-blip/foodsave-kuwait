@@ -1,8 +1,10 @@
 /// Build-time configuration. Override with:
-///   flutter run --dart-define=API_BASE=http://10.0.2.2:8000
+///   flutter run --dart-define=API_BASE=http://10.0.2.2:8000   (omit for offline demo mode)
 /// (10.0.2.2 is the host machine from the Android emulator; use your LAN IP on a physical device.)
 class AppConfig {
-  static const apiBase = String.fromEnvironment('API_BASE', defaultValue: 'http://10.0.2.2:8000');
+  /// Leave API_BASE empty to build the self-contained demo app (bundled demo data, no server needed).
+  static const apiBase = String.fromEnvironment('API_BASE', defaultValue: '');
+  static bool get demoMode => apiBase.isEmpty;
   static const appName = 'FoodSave Kuwait';
   static const defaultLat = 29.3375; // Hawalli
   static const defaultLng = 48.0013;

@@ -39,19 +39,39 @@ jobs:
 
   flutter:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with: { channel: stable }
       - working-directory: mobile-app
         env:
-          ALLOW_CLEARTEXT: ${{ vars.API_BASE == '' || startsWith(vars.API_BASE, 'http:') }}
+          ALLOW_CLEARTEXT: ${{ startsWith(vars.API_BASE, 'http:') }}
         run: |
           bash tool/prepare_platforms.sh "${{ secrets.MAPS_API_KEY }}"
           flutter analyze --no-fatal-infos --no-fatal-warnings
           flutter test
-          flutter build apk --release --dart-define=API_BASE=${{ vars.API_BASE || 'http://10.0.2.2:8000' }}
-          flutter build appbundle --release --dart-define=API_BASE=${{ vars.API_BASE || 'http://10.0.2.2:8000' }}
+          # Without the API_BASE repository variable the app is built in self-contained demo mode.
+          flutter build apk --release --dart-define=API_BASE=${{ vars.API_BASE }}
+          flutter build appbundle --release --dart-define=API_BASE=${{ vars.API_BASE }}
+          cp build/app/outputs/flutter-apk/app-release.apk build/FoodSave-Kuwait.apk
+          cp build/app/outputs/bundle/release/app-release.aab build/FoodSave-Kuwait.aab
+      - name: Publish downloadable release (main branch)
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: FoodSave Kuwait — latest Android build
+          make_latest: true
+          body: |
+            Latest Android build of FoodSave Kuwait from commit ${{ github.sha }}.
+            On your Android phone: download **FoodSave-Kuwait.apk**, open it, and allow "Install unknown apps".
+            Demo sign-in: any Kuwait mobile number (e.g. 55123456), code 123456. Demo merchants are fictional.
+            The .aab file is for Google Play Console uploads.
+          files: |
+            mobile-app/build/FoodSave-Kuwait.apk
+            mobile-app/build/FoodSave-Kuwait.aab
       - uses: actions/upload-artifact@v4
         with:
           name: foodsave-kuwait-android

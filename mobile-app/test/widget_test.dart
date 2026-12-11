@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:foodsave_kuwait/core/api_client.dart';
+import 'package:foodsave_kuwait/core/demo_backend.dart';
 import 'package:foodsave_kuwait/core/i18n.dart';
 import 'package:foodsave_kuwait/core/models.dart';
 import 'package:foodsave_kuwait/widgets/food_card.dart';
@@ -54,5 +56,25 @@ void main() {
       expect(find.text(lang == 'ar' ? 'كيس مفاجآت المخبز' : 'Bakery Surprise Bag'), findsOneWidget);
       expect(find.text(kwd(lang, '1.500')), findsOneWidget);
     }
+  });
+
+  test('demo backend: sign in, reserve, pay, QR order', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final d = DemoBackend();
+    final home = await d.handle('GET', '/home', null, null);
+    expect((home['sections'] as List).isNotEmpty, true);
+    expect(() => d.handle('GET', '/cart', null, null), throwsA(isA<ApiException>()));
+    await d.handle('POST', '/auth/otp/verify', null, {'phone': '+96555123456', 'code': '123456'});
+    final listings = (await d.handle('GET', '/listings', null, null))['data'] as List;
+    final id = (listings.first as Map)['id'] as int;
+    await d.handle('POST', '/cart/items', null, {'listing_id': id, 'quantity': 1});
+    final co = await d.handle('POST', '/checkout', null, {'payment_method': 'knet', 'coupon_code': 'RESCUE10'});
+    final ref = (co['payment'] as Map)['provider_ref'] as String;
+    await d.completePayment(ref, true);
+    final order = await d.handle('GET', '/orders/${(co['order'] as Map)['id']}', null, null);
+    expect(order['status'], 'paid');
+    expect((order['pickup'] as Map)['pin'].toString().length, 6);
+    final ai = await d.handle('POST', '/ai/assistant', null, {'message': 'bakery under 2 KWD'});
+    expect(ai['reply'], isA<String>());
   });
 }
