@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#059669">
+<meta name="description" content="FoodSave Kuwait — Save Food. Save Money. Save the Planet.">
+<title>FoodSave Kuwait</title>
+<meta name="claude:search" content="A bilingual English and Arabic mobile app for rescuing surplus food from restaurants, bakeries and supermarkets at a discount. Browse deals, explore a stylized map, reserve, pay with a demo checkout and collect with a QR code. Green, rounded, food-delivery style interface similar to food rescue marketplace apps, with an AI food assistant and an impact dashboard.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<script src="vendor/qrcode.js"></script>
+<style>
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(vendor/fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:800;font-display:swap;src:url(vendor/fonts/inter-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:400;font-display:swap;src:url(vendor/fonts/tajawal-arabic-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:700;font-display:swap;src:url(vendor/fonts/tajawal-arabic-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Tajawal';font-style:normal;font-weight:800;font-display:swap;src:url(vendor/fonts/tajawal-arabic-800-normal.woff2) format('woff2')}
+</style>
+<style>
+:root{
+  --emerald:#059669;--forest:#064E3B;--mint:#D1FAE5;--lime:#84CC16;--orange:#F59E0B;--bg:#F8FAFC;--ink:#0F172A;--red:#DC2626;
+  --card:#FFFFFF;--muted:#64748B;--line:#E2E8F0;--soft:#F1F5F9;--shadow:0 6px 24px rgba(15,23,42,.07),0 1px 3px rgba(15,23,42,.05);
+  --radius:20px;--font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+[data-theme=dark]{--bg:#0B1220;--card:#121B2E;--ink:#E2E8F0;--muted:#94A3B8;--line:#1E293B;--soft:#172238;--mint:#0D3B2E;
+  --shadow:0 6px 24px rgba(0,0,0,.35)}
+[dir=rtl]{--font:'Tajawal','Inter',system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#E7EEEA;color:var(--ink);font-family:var(--font)}
+[data-theme=dark] body,[data-theme=dark]{background:#050A14}
+button{font-family:inherit;color:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+#phone{max-width:440px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;overflow-x:hidden;
+  box-shadow:0 0 60px rgba(6,78,59,.12)}
+@media(min-width:700px){#phone{margin:24px auto;min-height:calc(100vh - 48px);border-radius:36px;overflow:hidden;
+  border:10px solid #0F172A}}
+.screen{padding:0 0 96px;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pad{padding:0 18px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0}
+.h2{font-size:19px;font-weight:800;letter-spacing:-.01em;margin:0}
+.h3{font-size:15.5px;font-weight:700;margin:0}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--card);
+  border:1px solid var(--line);font-size:13.5px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--forest);color:#fff;border-color:var(--forest)}
+.btn{border:0;border-radius:16px;padding:15px 18px;font-weight:700;font-size:15.5px;background:var(--emerald);color:#fff;
+  width:100%;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s, filter .12s;min-height:52px}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--mint);color:var(--forest)}
+.btn.dark{background:var(--forest)}
+.btn.outline{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn[disabled]{filter:grayscale(1);opacity:.55}
+.iconbtn{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:grid;
+  place-items:center;position:relative;flex:none}
+.badge-dot{position:absolute;top:7px;inset-inline-end:8px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
+  background:var(--red);color:#fff;font-size:10.5px;font-weight:800;display:grid;place-items:center}
+.scroller{display:flex;gap:14px;overflow-x:auto;padding:4px 18px 14px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.scroller>*{scroll-snap-align:start}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* header */
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(var(--bg) 85%,transparent);padding:14px 18px 10px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;letter-spacing:-.02em}
+.logo .mark{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--emerald),var(--forest));
+  display:grid;place-items:center}
+.loc{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--muted);border:0;background:none;padding:0}
+.loc b{color:var(--ink);font-size:13.5px}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:0 14px;height:52px;margin-top:12px;box-shadow:var(--shadow)}
+.search input{border:0;outline:0;background:transparent;flex:1;font-size:15px;color:var(--ink)}
+/* promo */
+.promo{min-width:86%;height:158px;border-radius:24px;position:relative;overflow:hidden;color:#fff;padding:20px;
+  display:flex;flex-direction:column;justify-content:flex-end;background:var(--forest)}
+.promo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55}
+.promo::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(6,78,59,.95) 30%,rgba(6,78,59,.1))}
+[dir=rtl] .promo::after{background:linear-gradient(-100deg,rgba(6,78,59,.95) 30%,rgba(6,78,59,.1))}
+.promo>*{position:relative;z-index:1;max-width:70%}
+.promo .t{font-size:20px;font-weight:800;line-height:1.15}
+.promo .s{font-size:13px;opacity:.9;margin-top:4px}
+/* food card */
+.fcard{min-width:262px;max-width:262px;background:var(--card);border-radius:22px;box-shadow:var(--shadow);overflow:hidden;
+  border:0;padding:0;text-align:start;display:block}
+.fcard.wide{min-width:0;max-width:none;width:100%}
+.fimg{position:relative;height:150px;background:var(--soft)}
+.fimg img{width:100%;height:100%;object-fit:cover;display:block}
+.disc{position:absolute;top:10px;inset-inline-start:10px;background:var(--orange);color:#fff;font-weight:800;font-size:12.5px;
+  padding:5px 10px;border-radius:10px}
+.flash{position:absolute;top:10px;inset-inline-start:72px;background:var(--red);color:#fff;font-weight:800;font-size:11px;
+  padding:5px 8px;border-radius:10px}
+.fav{position:absolute;top:8px;inset-inline-end:8px;width:36px;height:36px;border-radius:12px;border:0;
+  background:rgba(255,255,255,.92);display:grid;place-items:center;color:#0F172A}
+.fav.on{color:var(--red)}
+.fav.on svg{fill:var(--red)}
+.timer{position:absolute;bottom:10px;inset-inline-start:10px;background:rgba(15,23,42,.78);backdrop-filter:blur(6px);
+  color:#fff;font-size:12px;font-weight:700;padding:5px 9px;border-radius:10px;display:flex;gap:5px;align-items:center}
+.timer.urgent{background:var(--red)}
+.left{position:absolute;bottom:10px;inset-inline-end:10px;background:#fff;color:var(--ink);font-size:12px;font-weight:700;
+  padding:5px 9px;border-radius:10px}
+.left.low{color:var(--red)}
+.fbody{padding:12px 14px 14px}
+.fbody .name{font-weight:700;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.merch{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);margin-top:5px}
+.merch img{width:20px;height:20px;border-radius:6px}
+.price{display:flex;align-items:baseline;gap:8px;margin-top:10px}
+.price b{font-size:18px;color:var(--emerald);font-weight:800}
+.price s{color:var(--muted);font-size:12.5px}
+.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:11px;font-weight:700;padding:3px 7px;border-radius:7px;background:var(--mint);color:var(--forest)}
+.tag.warn{background:#FEF3C7;color:#92400E}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--muted)}
+.reserve{border:0;background:var(--forest);color:#fff;font-weight:700;font-size:12.5px;padding:8px 12px;border-radius:11px}
+/* categories */
+.cat{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:72px;border:0;background:none;padding:0}
+.cat .ic{width:62px;height:62px;border-radius:20px;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;font-size:28px}
+.cat span{font-size:11.5px;font-weight:600;text-align:center;line-height:1.2}
+.cat.on .ic{background:var(--mint);outline:2px solid var(--emerald)}
+/* impact */
+.impact{margin:8px 18px 18px;border-radius:24px;padding:20px;color:#fff;
+  background:radial-gradient(120% 140% at 100% 0%,#10B981 0%,#065F46 55%,#064E3B 100%);position:relative;overflow:hidden}
+.impact .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.impact .k{font-size:22px;font-weight:800}
+.impact .l{font-size:11.5px;opacity:.85}
+.leafbg{position:absolute;inset-inline-end:-30px;top:-30px;opacity:.12;width:180px;animation:sway 6s ease-in-out infinite}
+@keyframes sway{50%{transform:rotate(8deg)}}
+/* nav */
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;z-index:30;
+  background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(16px);border-top:1px solid var(--line);
+  display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
+@media(min-width:700px){nav.tabs{bottom:24px;max-width:420px;border-radius:0 0 26px 26px}}
+nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;
+  font-weight:600;color:var(--muted);padding:6px 0;position:relative}
+nav.tabs button.on{color:var(--emerald)}
+nav.tabs button.on::before{content:"";position:absolute;top:-9px;width:28px;height:3px;border-radius:3px;background:var(--emerald)}
+.fab{position:fixed;bottom:92px;z-index:31;inset-inline-end:max(18px,calc(50% - 202px));width:58px;height:58px;
+  border-radius:20px;border:0;background:linear-gradient(135deg,#10B981,#064E3B);color:#fff;box-shadow:0 10px 26px rgba(5,150,105,.45);
+  display:grid;place-items:center}
+@media(min-width:700px){.fab{bottom:118px}}
+.cartbar{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:412px;z-index:29;
+  background:var(--forest);color:#fff;border-radius:18px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;
+  box-shadow:0 12px 28px rgba(6,78,59,.35);border:0;font-weight:700}
+@media(min-width:700px){.cartbar{bottom:110px}}
+/* detail */
+.hero{position:relative;height:300px}
+.hero img{width:100%;height:100%;object-fit:cover}
+.hero .back{position:absolute;top:14px;inset-inline-start:14px}
+.hero .fav{top:14px;inset-inline-end:14px;width:44px;height:44px}
+.sheet{background:var(--bg);border-radius:28px 28px 0 0;margin-top:-28px;position:relative;padding:22px 18px}
+.kv{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line)}
+.kv .ico{width:40px;height:40px;border-radius:12px;background:var(--mint);color:var(--forest);display:grid;place-items:center;flex:none}
+.stepper{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px}
+.stepper button{width:38px;height:38px;border-radius:10px;border:0;background:var(--soft);font-size:20px;font-weight:700}
+.countdown{display:flex;gap:6px}
+.countdown div{background:var(--forest);color:#fff;border-radius:10px;padding:6px 8px;min-width:44px;text-align:center}
+.countdown b{display:block;font-size:17px}
+.countdown span{font-size:10px;opacity:.8}
+/* map */
+.mapwrap{position:relative;margin:0 18px;border-radius:24px;overflow:hidden;background:#BFE3F2;height:430px;box-shadow:var(--shadow)}
+[data-theme=dark] .mapwrap{background:#0E2A3A}
+.mapwrap svg{width:100%;height:100%;display:block;touch-action:none}
+.pin{cursor:pointer}
+.pin rect{transition:transform .15s}
+.mapcard{position:absolute;left:12px;right:12px;bottom:12px}
+/* lists, forms */
+.list{display:flex;flex-direction:column;gap:14px;padding:0 18px}
+.otp{display:flex;gap:8px;justify-content:center;direction:ltr}
+.otp input{width:48px;height:58px;text-align:center;font-size:24px;font-weight:800;border-radius:14px;border:1.5px solid var(--line);
+  background:var(--card);color:var(--ink);outline:0}
+.otp input:focus,.field:focus-within{border-color:var(--emerald);box-shadow:0 0 0 4px rgba(5,150,105,.12)}
+.field{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:0 14px;height:56px}
+.field input{border:0;outline:0;background:transparent;flex:1;font-size:16px;color:var(--ink)}
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:100;background:var(--ink);color:var(--bg);
+  padding:12px 18px;border-radius:14px;font-weight:600;font-size:14px;box-shadow:var(--shadow);max-width:90%;animation:fade .2s}
+.devnote{background:#FEF3C7;color:#92400E;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:600}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px}
+.seg button{flex:1;border:0;background:transparent;padding:10px;border-radius:11px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.status{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:var(--mint);color:var(--forest)}
+.status.paid,.status.confirmed,.status.ready{background:#DBEAFE;color:#1E40AF}
+.status.cancelled,.status.refunded,.status.expired{background:#FEE2E2;color:#991B1B}
+.qrbox{background:#fff;border-radius:24px;padding:18px;display:grid;place-items:center;margin:0 auto;width:250px}
+.qrbox img,.qrbox svg{width:210px;height:210px}
+.pin6{font-size:34px;font-weight:800;letter-spacing:10px;text-align:center;direction:ltr}
+.skel{background:linear-gradient(90deg,var(--soft) 25%,var(--line) 50%,var(--soft) 75%);background-size:200% 100%;
+  animation:sh 1.2s infinite;border-radius:16px}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{text-align:center;padding:50px 30px;color:var(--muted)}
+.empty .em{font-size:52px}
+.msg{max-width:84%;padding:11px 14px;border-radius:18px;font-size:14.5px;line-height:1.45;white-space:pre-line}
+.msg.me{background:var(--emerald);color:#fff;align-self:flex-end;border-end-end-radius:6px}
+.msg.ai{background:var(--card);box-shadow:var(--shadow);align-self:flex-start;border-end-start-radius:6px}
+.progress{height:10px;background:rgba(255,255,255,.25);border-radius:6px;overflow:hidden}
+.progress div{height:100%;background:var(--lime);border-radius:6px}
+.switch{width:50px;height:30px;border-radius:20px;background:var(--line);position:relative;border:0;flex:none}
+.switch::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--emerald)}
+.switch.on::after{inset-inline-start:23px}
+.setting{display:flex;align-items:center;gap:12px;padding:15px 16px;border-bottom:1px solid var(--line);background:var(--card);
+  border-left:0;border-right:0;border-top:0;width:100%;text-align:start;font-size:15px}
+.setting:last-child{border-bottom:0}
+.onb{min-height:100vh;display:flex;flex-direction:column;background:radial-gradient(130% 90% at 50% 0%,#10B981,#064E3B 70%);color:#fff;padding:28px 22px}
+.onb .art{flex:1;display:grid;place-items:center}
+.onb .art img{width:270px;height:270px;object-fit:cover;border-radius:40% 60% 55% 45%/50% 45% 55% 50%;box-shadow:0 30px 60px rgba(0,0,0,.3);
+  animation:blobby 8s ease-in-out infinite}
+@keyframes blobby{50%{border-radius:55% 45% 40% 60%/45% 60% 40% 55%}}
+.dots{display:flex;gap:6px;justify-content:center;margin:18px 0}
+.dots i{width:8px;height:8px;border-radius:5px;background:rgba(255,255,255,.4)}
+.dots i.on{width:24px;background:var(--lime)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:90}
+.demo-ribbon{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:50;font-size:10.5px;font-weight:800;
+  background:var(--orange);color:#fff;padding:3px 10px;border-radius:0 0 8px 8px;letter-spacing:.04em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="phone"><div id="app"></div></div>
+<div id="overlay"></div>
+<script src="demo-data.js"></script>
+<script>
+"use strict";
+/* ============================================================ i18n */
+const T={en:{
+ tagline:"Save Food. Save Money. Save the Planet.",deliver:"Pickup near",search:"Search food, bakeries, restaurants…",
+ home:"Home",explore:"Explore",orders:"Orders",favorites:"Favorites",profile:"Profile",seeAll:"See all",left:"left",
+ reserve:"Reserve",off:"off",km:"km",endsIn:"Ends in",impactTitle:"Kuwait's rescue impact",meals:"Meals rescued",
+ kg:"kg food saved",co2:"kg CO₂e avoided",yourImpact:"Your impact",saved:"Saved",categories:"Categories",
+ getStarted:"Get started",skip:"Skip",next:"Next",welcome1:"Rescue delicious surplus food",welcome1s:"Restaurants, bakeries and supermarkets across Kuwait list safe, unsold food at up to 70% off.",
+ welcome2:"Reserve, pay, pick up",welcome2s:"Pay with KNET or card, show your QR code, and collect within the pickup window.",
+ welcome3:"Make a real impact",welcome3s:"Every rescue saves money and cuts food waste and CO₂ — tracked in your impact dashboard.",
+ signIn:"Sign in",phoneLabel:"Kuwait mobile number",sendCode:"Send code",verify:"Verify & continue",enterCode:"Enter the 6-digit code sent to",
+ resend:"Resend code",guest:"Browse as guest",devCode:"Development code",yourName:"Your name (optional)",
+ pickup:"Pickup window",today:"Today",storage:"Storage",allergens:"Allergens",dietary:"Dietary",noAllergens:"No major allergens declared",
+ addToCart:"Reserve now",total:"Total",viewCart:"View cart",cart:"Your cart",checkout:"Checkout",payment:"Payment method",
+ coupon:"Promo code",apply:"Apply",subtotal:"Subtotal",youSave:"You save",pay:"Pay",payCash:"Confirm order",
+ orderConfirmed:"Order confirmed!",showQR:"Show this QR code at pickup",pinLabel:"Pickup PIN",directions:"Directions",
+ active:"Active",past:"Past",noOrders:"No orders yet",noOrdersS:"Your rescued food will appear here.",
+ noFav:"No favorites yet",noFavS:"Tap the heart on offers and merchants you love.",language:"Language",darkMode:"Dark mode",
+ notifications:"Notifications",dietPrefs:"Dietary preferences",logout:"Sign out",deleteAcc:"Delete account",
+ forBusiness:"FoodSave for Business",rewards:"FoodSave Rewards",points:"points",toNext:"to",badges:"Badges",
+ assistant:"FoodSave AI",askAnything:"Ask about food near you…",map:"Map",list:"List",radius:"Radius",all:"All",
+ cancelOrder:"Cancel order",rate:"Rate your rescue",thanks:"Thank you!",nothing:"Nothing matches yet",nothingS:"Try another filter or a wider radius.",
+ urgent:"Urgent",soldOut:"Sold out",guestSignIn:"Sign in to reserve food",share:"Share my impact",markRead:"Mark all read",
+ knet:"KNET",card:"Visa / Mastercard",apple:"Apple Pay",gpay:"Google Pay",cash:"Cash on pickup",demoPay:"Demo payment — no real money",
+ approve:"Approve payment",decline:"Decline",safety:"Food safety",safetyNote:"Merchant confirmed this food is safe, properly stored and not plate leftovers. Check allergens and ask the merchant if unsure.",
+ reportIssue:"Report a food safety issue",merchantInfo:"About the merchant",reviews:"reviews",help:"Help & support",privacy:"Privacy",
+ cartConflict:"Your cart has items from another merchant. Replace them?",replace:"Replace",cancel:"Cancel",signedOut:"Signed out",
+ added:"Added to cart",demoMode:"DEMO MODE",nearby:"Nearby",offersHere:"offers",from:"from",level:"Level"},
+ar:{
+ tagline:"وفر الطعام، وفر المال، واحمِ البيئة.",deliver:"الاستلام بالقرب من",search:"ابحث عن طعام، مخابز، مطاعم…",
+ home:"الرئيسية",explore:"الخريطة",orders:"الطلبات",favorites:"المفضلة",profile:"حسابي",seeAll:"عرض الكل",left:"متبقي",
+ reserve:"احجز",off:"خصم",km:"كم",endsIn:"ينتهي خلال",impactTitle:"أثر الإنقاذ في الكويت",meals:"وجبة تم إنقاذها",
+ kg:"كغ طعام محفوظ",co2:"كغ CO₂e تم تجنبها",yourImpact:"أثرك",saved:"وفّرت",categories:"الفئات",
+ getStarted:"ابدأ الآن",skip:"تخطي",next:"التالي",welcome1:"أنقذ طعاماً فائضاً لذيذاً",welcome1s:"مطاعم ومخابز وأسواق في أنحاء الكويت تعرض طعاماً آمناً غير مباع بخصم يصل إلى ٧٠٪.",
+ welcome2:"احجز، ادفع، استلم",welcome2s:"ادفع عبر كي نت أو البطاقة، واعرض رمز QR واستلم خلال وقت الاستلام.",
+ welcome3:"اصنع أثراً حقيقياً",welcome3s:"كل عملية إنقاذ توفر المال وتقلل هدر الطعام والانبعاثات — في لوحة أثرك.",
+ signIn:"تسجيل الدخول",phoneLabel:"رقم الهاتف الكويتي",sendCode:"أرسل الرمز",verify:"تحقق وتابع",enterCode:"أدخل الرمز المكون من ٦ أرقام المرسل إلى",
+ resend:"إعادة الإرسال",guest:"تصفح كزائر",devCode:"رمز التطوير",yourName:"اسمك (اختياري)",
+ pickup:"وقت الاستلام",today:"اليوم",storage:"التخزين",allergens:"مسببات الحساسية",dietary:"النظام الغذائي",noAllergens:"لا توجد مسببات حساسية رئيسية معلنة",
+ addToCart:"احجز الآن",total:"الإجمالي",viewCart:"عرض السلة",cart:"سلتك",checkout:"الدفع",payment:"طريقة الدفع",
+ coupon:"رمز ترويجي",apply:"تطبيق",subtotal:"المجموع الفرعي",youSave:"وفّرت",pay:"ادفع",payCash:"تأكيد الطلب",
+ orderConfirmed:"تم تأكيد الطلب!",showQR:"اعرض رمز QR عند الاستلام",pinLabel:"رمز الاستلام",directions:"الاتجاهات",
+ active:"الحالية",past:"السابقة",noOrders:"لا توجد طلبات بعد",noOrdersS:"سيظهر الطعام الذي أنقذته هنا.",
+ noFav:"لا توجد مفضلة بعد",noFavS:"اضغط على القلب في العروض والمتاجر التي تحبها.",language:"اللغة",darkMode:"الوضع الداكن",
+ notifications:"الإشعارات",dietPrefs:"التفضيلات الغذائية",logout:"تسجيل الخروج",deleteAcc:"حذف الحساب",
+ forBusiness:"فود سيف للأعمال",rewards:"مكافآت فود سيف",points:"نقطة",toNext:"إلى",badges:"الأوسمة",
+ assistant:"مساعد فود سيف الذكي",askAnything:"اسأل عن الطعام القريب منك…",map:"خريطة",list:"قائمة",radius:"المسافة",all:"الكل",
+ cancelOrder:"إلغاء الطلب",rate:"قيّم تجربتك",thanks:"شكراً لك!",nothing:"لا توجد نتائج",nothingS:"جرّب فلتراً آخر أو مسافة أوسع.",
+ urgent:"عاجل",soldOut:"نفدت الكمية",guestSignIn:"سجّل الدخول لحجز الطعام",share:"شارك أثري",markRead:"تعليم الكل كمقروء",
+ knet:"كي نت",card:"فيزا / ماستركارد",apple:"Apple Pay",gpay:"Google Pay",cash:"الدفع عند الاستلام",demoPay:"دفع تجريبي — بدون أموال حقيقية",
+ approve:"الموافقة على الدفع",decline:"رفض",safety:"سلامة الغذاء",safetyNote:"أكد التاجر أن هذا الطعام آمن ومحفوظ بشكل صحيح وليس من بقايا الصحون. تحقق من مسببات الحساسية واسأل التاجر عند الشك.",
+ reportIssue:"الإبلاغ عن مشكلة في سلامة الغذاء",merchantInfo:"عن التاجر",reviews:"تقييم",help:"المساعدة والدعم",privacy:"الخصوصية",
+ cartConflict:"سلتك تحتوي على منتجات من تاجر آخر. هل تريد استبدالها؟",replace:"استبدال",cancel:"إلغاء",signedOut:"تم تسجيل الخروج",
+ added:"أضيف إلى السلة",demoMode:"وضع تجريبي",nearby:"بالقرب",offersHere:"عروض",from:"من",level:"المستوى"}};
+const ALLERGEN_AR={gluten:"جلوتين",milk:"حليب",eggs:"بيض",nuts:"مكسرات",peanuts:"فول سوداني",soy:"صويا",fish:"سمك",shellfish:"محار",sesame:"سمسم",mustard:"خردل",celery:"كرفس",sulphites:"كبريتيت"};
+const DIET_AR={vegetarian:"نباتي",vegan:"نباتي صرف",halal:"حلال",gluten_free:"خالي من الجلوتين",dairy_free:"خالي من الألبان"};
+const STORAGE_T={en:{ambient:"Room temperature",chilled:"Chilled 0–5°C",frozen:"Frozen",hot_held:"Hot — eat soon"},ar:{ambient:"درجة حرارة الغرفة",chilled:"مبرد ٠–٥°م",frozen:"مجمد",hot_held:"ساخن — يؤكل قريباً"}};
+const STATUS_T={en:{pending_payment:"Awaiting payment",paid:"Paid · ready to collect",confirmed:"Confirmed · pay at pickup",ready:"Ready for pickup",collected:"Collected",cancelled:"Cancelled",refunded:"Refunded",expired:"Expired"},
+ ar:{pending_payment:"بانتظار الدفع",paid:"مدفوع · جاهز للاستلام",confirmed:"مؤكد · الدفع عند الاستلام",ready:"جاهز للاستلام",collected:"تم الاستلام",cancelled:"ملغي",refunded:"مسترد",expired:"منتهي"}};
+
+/* ============================================================ state */
+const store={get(k,d){try{const v=localStorage.getItem("fs_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+ set(k,v){try{localStorage.setItem("fs_"+k,JSON.stringify(v))}catch(e){}}};
+const S={mode:"live",lang:store.get("lang","en"),theme:store.get("theme","light"),token:store.get("token",null),user:null,
+ onboarded:store.get("onboarded",false),loc:store.get("loc",{lat:29.3375,lng:48.0013,label_en:"Hawalli",label_ar:"حولي"}),
+ cartCount:0,meta:null,favs:new Set(),unread:0,chat:[],timers:[]};
+const t=k=>(T[S.lang][k]??T.en[k]??k);
+const L=(o,base)=>o?(S.lang==="ar"?(o[base+"_ar"]||o[base+"_en"]):(o[base+"_en"]||o[base+"_ar"])):"";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const AR_NUM=s=>S.lang==="ar"?String(s).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]):String(s);
+const kwd=m=>S.lang==="ar"?`${AR_NUM(m.kwd)} د.ك`:`KWD ${m.kwd}`;
+const img=u=>!u?"":(S.mode==="demo"?u.replace(/^\//,""):u);
+
+/* ============================================================ icons */
+const I={
+ home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+ bag:'<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',heart:'<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',pin:'<path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',back:'<path d="M15 18l-6-6 6-6"/>',star:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2-5.5-2.9-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/>',
+ spark:'<path d="M12 3l1.8 5.4L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.6z"/><path d="M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
+ filter:'<path d="M4 5h16M7 12h10M10 19h4"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',
+ leaf:'<path d="M5 21c0-9 5-15 15-16-1 10-7 15-15 16z"/><path d="M5 21 14 12"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+ thermo:'<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+ moon:'<path d="M20 15A8 8 0 1 1 9 4a7 7 0 0 0 11 11z"/>',store:'<path d="M4 9h16l-1-5H5z"/><path d="M5 9v11h14V9"/><path d="M10 20v-6h4v6"/>',
+ logout:'<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+ chev:'<path d="m9 6 6 6-6 6"/>',flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',nav:'<path d="m3 11 18-8-8 18-2-8z"/>',
+ gift:'<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14"/><path d="M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/>',qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'};
+const ic=(n,extra="")=>`<svg class="i" viewBox="0 0 24 24" ${extra}>${I[n]||""}</svg>`;
+const LEAF_LOGO='<svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 20c0-9 5-15 15-16-1 10-7 15-15 16z" fill="#D1FAE5"/><path d="M5 20l8-8" stroke="#059669" stroke-width="2" stroke-linecap="round"/></svg>';
+
+/* ============================================================ API (live + demo) */
+const API={
+ async req(method,path,body){
+  if(S.mode==="demo")return Mock.handle(method,path,body);
+  const r=await fetch("/api/v1"+path,{method,headers:{"Content-Type":"application/json",...(S.token?{Authorization:"Bearer "+S.token}:{})},
+   body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const e=new Error(j.error?.message||"Request failed");e.code=j.error?.code;e.status=r.status;e.data=j.error;throw e}
+  return j},
+ get:p=>API.req("GET",p),post:(p,b)=>API.req("POST",p,b||{}),del:p=>API.req("DELETE",p),put:(p,b)=>API.req("PUT",p,b),patch:(p,b)=>API.req("PATCH",p,b||{})};
+
+/* In-browser mock API used when no backend is reachable (published preview). Mirrors the real API shapes. */
+const Mock=(()=>{
+ const D=window.FOODSAVE_DEMO||{listings:[],home:{sections:[],promotions:[],categories:[]},map:{markers:[]},meta:{},impact:{}};
+ const shift=Date.now()-D.exported_at_ms;
+ const fix=l=>{const o=JSON.parse(JSON.stringify(l));["pickup_start","pickup_end","safe_until"].forEach(k=>{if(o[k])o[k]=new Date(Date.parse(o[k])+shift).toISOString()});return o};
+ let listings=D.listings.map(fix);
+ const byId=id=>listings.find(l=>l.id==id);
+ let user=null,cart=[],orders=[],favL=new Set(),favM=new Set([1,2]),notes=[],points=120,seq=1;
+ const impact={rescues:4,meals_rescued:7,food_saved_kg:4.6,co2e_avoided_kg:11.5,money_saved:{fils:15250,kwd:"15.250"}};
+ const err=(code,message,status=400)=>{const e=new Error(message);e.code=code;e.status=status;throw e};
+ const money=f=>({fils:f,kwd:(f/1000).toFixed(3),display:"KWD "+(f/1000).toFixed(3)});
+ const live=()=>listings.filter(l=>Date.parse(l.pickup_end)>Date.now()&&l.quantity_available>0);
+ const dist=(a,b,c,d)=>{const R=6371,r=x=>x*Math.PI/180,dl=r(c-a),dn=r(d-b);const h=Math.sin(dl/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+ const withDist=(l,lat,lng)=>({...l,distance_km:+dist(lat,lng,l.branch.lat,l.branch.lng).toFixed(2),seconds_left:Math.max(0,(Date.parse(l.pickup_end)-Date.now())/1000|0),
+   is_urgent:(Date.parse(l.pickup_end)-Date.now())<7200e3,purchasable:l.quantity_available>0});
+ function search(q){const lat=+q.lat||29.3375,lng=+q.lng||48.0013;let r=live().map(l=>withDist(l,lat,lng));
+  if(q.q){const s=q.q.toLowerCase();r=r.filter(l=>(l.title_en+l.title_ar+l.merchant.name_en+l.merchant.name_ar+l.category.name_en).toLowerCase().includes(s))}
+  if(q.category)r=r.filter(l=>l.category.slug===q.category);
+  if(q.type)r=r.filter(l=>l.type===q.type);
+  if(q.merchant_id)r=r.filter(l=>l.merchant.id==q.merchant_id);
+  if(q.dietary)r=r.filter(l=>q.dietary.split(",").every(d=>l.dietary.includes(d)));
+  if(q.max_price_fils)r=r.filter(l=>l.price.fils<=+q.max_price_fils);
+  if(q.radius_km)r=r.filter(l=>l.distance_km<=+q.radius_km);
+  if(q.urgent==="true"||q.urgent===true)r=r.filter(l=>l.is_urgent);
+  const s=q.sort||"recommended";
+  r.sort(s==="distance"?(a,b)=>a.distance_km-b.distance_km:s==="price"?(a,b)=>a.price.fils-b.price.fils:s==="ending"?(a,b)=>a.seconds_left-b.seconds_left:
+   (a,b)=>(b.discount_percent*.6-b.distance_km*2+(b.is_urgent?8:0))-(a.discount_percent*.6-a.distance_km*2+(a.is_urgent?8:0)));
+  return {data:r,meta:{total:r.length,page:1,per_page:100,last_page:1}}}
+ function cartOut(){const items=cart.map((c,i)=>({id:i+1,quantity:c.q,listing:withDist(byId(c.id),29.3375,48.0013),available:true,line_total:money(byId(c.id).price.fils*c.q)}));
+  const sub=items.reduce((a,i)=>a+i.listing.price.fils*i.quantity,0),orig=items.reduce((a,i)=>a+i.listing.original_price.fils*i.quantity,0);
+  return {items,subtotal:money(sub),savings:money(orig-sub),merchant:items[0]?.listing.merchant||null,count:items.reduce((a,i)=>a+i.quantity,0)}}
+ function note(kind,en,ar,ben,bar,data={}){notes.unshift({id:seq++,kind,title_en:en,title_ar:ar,body_en:ben,body_ar:bar,data,read:false,created_at:new Date().toISOString()})}
+ function parseAI(m){const s=m.toLowerCase().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));const q={};
+  const p=s.match(/(?:under|below|less than|أقل من|تحت|بأقل من)\s*(?:kwd|kd|د\.?ك)?\s*(\d+(?:\.\d+)?)/)||s.match(/(\d+(?:\.\d+)?)\s*(?:kwd|kd|د\.?ك|دينار)/);if(p)q.max_price_fils=Math.round(+p[1]*1000);
+  const k=s.match(/(\d+(?:\.\d+)?)\s*(?:km|kilomet|كم|كيلو)/);if(k)q.radius_km=+k[1];
+  const cats={bakery:["bakery","bread","pastr","croissant","مخبز","خبز","معجنات","مخبوزات"],desserts:["dessert","cake","sweet","kunafa","حلويات","كيك","كنافة"],pizza:["pizza","بيتزا"],
+   shawarma_grills:["shawarma","grill","شاورما","مشاوي"],rice_machboos:["machboos","rice","مجبوس","رز"],fast_food:["burger","chicken","برجر","دجاج"],produce:["fruit","veg","فواكه","خضار"],
+   dairy:["dairy","milk","laban","ألبان","لبن"],grocery:["grocery","supermarket","بقالة","سوبرماركت"]};
+  for(const [c,ws] of Object.entries(cats))if(ws.some(w=>s.includes(w))){q.category=c;break}
+  if(/vegan|نباتي صرف/.test(s))q.dietary="vegan";else if(/vegetarian|veggie|نباتي/.test(s))q.dietary="vegetarian";
+  if(/family|عائلي/.test(s))q.type="family_meal";if(/surprise|مفاجأة/.test(s))q.type="surprise_bag";
+  for(const a of (D.meta.areas||[]))if(s.includes(a.name_en.toLowerCase())||s.includes(a.name_ar)){q.lat=a.lat;q.lng=a.lng;q.radius_km=q.radius_km||5;q.area=a;break}
+  if(/near me|nearby|بالقرب|قريب/.test(s)){q.radius_km=q.radius_km||5;q.sort="distance"}
+  q.count=/how many|كم وجبة|كم عدد/.test(s);return q}
+ async function handle(method,path,body){
+  await new Promise(r=>setTimeout(r,120+Math.random()*180));
+  const [p,qs]=path.split("?");const q=Object.fromEntries(new URLSearchParams(qs||""));
+  const need=()=>{if(!user)err("unauthenticated","Authentication required",401)};
+  if(p==="/home"){const lat=+q.lat||29.3375,lng=+q.lng||48.0013;const L=live().map(l=>withDist(l,lat,lng));
+   const secs=D.home.sections.map(s=>({...s,items:s.items.map(i=>byId(i.id)).filter(Boolean).filter(l=>L.find(x=>x.id===l.id)).map(l=>withDist(l,lat,lng))})).filter(s=>s.items.length);
+   if(s=secs.find(x=>x.key==="nearby"))s.items.sort((a,b)=>a.distance_km-b.distance_km);
+   if(user)secs.splice(1,0,{key:"for_you",title_en:"Recommended for you",title_ar:"مقترحة لك",items:[...L].sort((a,b)=>(b.category.slug==="bakery")-(a.category.slug==="bakery")||b.discount_percent-a.discount_percent).slice(0,8).map(x=>({...x,why:["Matches your favourite categories"]}))});
+   var s;return {...D.home,sections:secs,active_offers:L.length,impact:D.impact}}
+  if(p==="/meta")return D.meta;
+  if(p==="/listings")return search(q);
+  let m;
+  if(m=p.match(/^\/listings\/(\d+)$/)){const l=byId(m[1]);if(!l)err("not_found","Listing not found",404);return withDist(l,+q.lat||29.3375,+q.lng||48.0013)}
+  if(m=p.match(/^\/merchants\/(\d+)$/)){const ls=live().filter(l=>l.merchant.id==m[1]);if(!ls.length)err("not_found","Merchant not found",404);return {...ls[0].merchant,listings:ls.map(l=>withDist(l,29.3375,48.0013)),reviews:[]}}
+  if(p==="/map")return D.map;
+  if(p==="/impact")return D.impact;
+  if(p==="/auth/otp/request"){const ph=String(body.phone).replace(/\D/g,"").replace(/^965/,"");if(!/^[4569]\d{7}$/.test(ph))err("invalid_phone","Enter a valid Kuwait mobile number (+965 XXXXXXXX).",422);return {phone:"+965"+ph,expires_in:300,resend_after:60,dev_code:"123456"}}
+  if(p==="/auth/otp/verify"){if(body.code!=="123456")err("otp_invalid","Incorrect code.");user={id:1,name:body.name||"Demo Rescuer",phone:body.phone,role:"customer",profile:{dietary:[],favorite_categories:["bakery"]}};
+   note("welcome","Welcome to FoodSave Kuwait! 🌱","مرحباً بك في فود سيف الكويت! 🌱","Rescue your first meal today and earn 10 points per item.","أنقذ أول وجبة اليوم واحصل على ١٠ نقاط لكل منتج.");
+   note("new_listing","Food Rescue Alert!","تنبيه إنقاذ طعام!","Fresh bakery products are available near you at 67% off. Reserve before 9:00 PM.","مخبوزات طازجة متوفرة بالقرب منك بخصم ٦٧٪. احجز قبل ٩:٠٠ مساءً.");
+   return {token:"demo-token",is_new_user:true,user}}
+  if(p==="/auth/me"&&method==="GET"){need();return {...user,rewards:rewards()}}
+  if(p==="/auth/logout"){user=null;return {}}
+  if(p==="/auth/me"&&method==="DELETE"){user=null;return {}}
+  if(p==="/me/rewards"){need();return rewards()}
+  if(p==="/me/impact"){need();return {...impact,share_card:{en:`I rescued ${impact.meals_rescued} meals and saved KWD ${impact.money_saved.kwd} with FoodSave Kuwait 🌱`,ar:`أنقذت ${impact.meals_rescued} وجبة ووفرت ${impact.money_saved.kwd} د.ك مع فود سيف الكويت 🌱`}}}
+  if(p==="/favorites"&&method==="GET"){need();return {merchants:[...favM].map(id=>listings.find(l=>l.merchant.id===id)?.merchant).filter(Boolean),listings:[...favL].map(byId).filter(Boolean).map(l=>withDist(l,29.3375,48.0013))}}
+  if(p==="/favorites"&&method==="POST"){need();body.listing_id?favL.add(body.listing_id):favM.add(body.merchant_id);return {favorited:true}}
+  if(p==="/favorites"&&method==="DELETE"){need();q.listing_id?favL.delete(+q.listing_id):favM.delete(+q.merchant_id);return {favorited:false}}
+  if(p==="/cart"&&method==="GET"){need();return cartOut()}
+  if(p==="/cart"&&method==="DELETE"){cart=[];return cartOut()}
+  if(p==="/cart/items"){need();const l=byId(body.listing_id);if(cart.length&&byId(cart[0].id).merchant.id!==l.merchant.id){if(!body.replace_cart)err("cart_merchant_conflict","Replace cart?",409);cart=[]}
+   const c=cart.find(x=>x.id===l.id);const nq=(c?.q||0)+(body.quantity||1);if(nq>l.quantity_available)err("insufficient_quantity",`Only ${l.quantity_available} left.`,409);c?c.q=nq:cart.push({id:l.id,q:body.quantity||1});return cartOut()}
+  if(m=p.match(/^\/cart\/items\/(\d+)$/)){const i=+m[1]-1;+q.quantity===0?cart.splice(i,1):cart[i].q=+q.quantity;return cartOut()}
+  if(p==="/checkout"){need();if(!cart.length)err("cart_empty","Your cart is empty.",422);const co=cartOut();let disc=0;
+   if(body.coupon_code){if(body.coupon_code.toUpperCase()!=="RESCUE10")err("coupon_invalid","This promo code is not valid.",422);disc=Math.min(1000,co.subtotal.fils/10|0)}
+   const l0=co.items[0].listing;const o={id:seq++,code:"FS-"+Math.random().toString(36).slice(2,8).toUpperCase(),status:body.payment_method==="cash"?"confirmed":"pending_payment",payment_method:body.payment_method,
+    merchant:l0.merchant,branch:l0.branch,items:co.items.map(i=>({listing_id:i.listing.id,title_en:i.listing.title_en,title_ar:i.listing.title_ar,quantity:i.quantity,unit_price:i.listing.price,original_unit_price:i.listing.original_price})),
+    subtotal:co.subtotal,discount:money(disc),total:money(co.subtotal.fils-disc),savings:money(co.savings.fils+disc),pickup_deadline:l0.pickup_end,created_at:new Date().toISOString(),
+    pickup:{pin:String(Math.random()*1e6|0).padStart(6,"0"),qr_payload:"FOODSAVE:DEMO:"+Math.random().toString(36).slice(2)}};
+   co.items.forEach(i=>{byId(i.listing.id).quantity_available-=i.quantity});orders.unshift(o);cart=[];
+   if(o.status==="confirmed")note("order_confirmed","Order confirmed","تم تأكيد الطلب",`Order ${o.code} is confirmed. Show your QR code at pickup.`,`تم تأكيد الطلب ${o.code}. اعرض رمز QR عند الاستلام.`,{order_id:o.id});
+   return {order:o,payment:o.status==="pending_payment"?{provider:"mock",provider_ref:"MOCK-"+o.id,status:"initiated"}:null}}
+  if(m=p.match(/^\/demo-pay\/(\d+)\/(CAPTURED|FAILED)$/)){const o=orders.find(x=>x.id==m[1]);if(m[2]==="CAPTURED"){o.status="paid";o.paid_at=new Date().toISOString();
+    note("order_confirmed","Order confirmed","تم تأكيد الطلب",`Order ${o.code} is confirmed. Show your QR code at pickup.`,`تم تأكيد الطلب ${o.code}. اعرض رمز QR عند الاستلام.`,{order_id:o.id});points+=0}
+   else{o.status="cancelled";o.items.forEach(i=>byId(i.listing_id).quantity_available+=i.quantity)}return {status:o.status}}
+  if(p==="/orders"){need();const act=["pending_payment","paid","confirmed","ready"];return {data:orders.filter(o=>q.status==="active"?act.includes(o.status):q.status==="past"?!act.includes(o.status):true)}}
+  if(m=p.match(/^\/orders\/(\d+)$/)){const o=orders.find(x=>x.id==m[1]);if(!o)err("not_found","Order not found",404);return {...o,timeline:[{status:"pending_payment",at:o.created_at},...(o.paid_at?[{status:o.status,at:o.paid_at}]:[])]}}
+  if(m=p.match(/^\/orders\/(\d+)\/cancel$/)){const o=orders.find(x=>x.id==m[1]);o.status=o.status==="paid"?"refunded":"cancelled";o.items.forEach(i=>byId(i.listing_id).quantity_available+=i.quantity);
+   if(o.status==="refunded")note("refund_processed","Refund processed","تمت معالجة الاسترداد",`KWD ${o.total.kwd} for order ${o.code} is on its way back to you.`,`سيتم إرجاع ${o.total.kwd} د.ك للطلب ${o.code}.`);return o}
+  if(p==="/notifications"){need();return {unread:notes.filter(n=>!n.read).length,data:notes}}
+  if(p==="/notifications/read-all"){notes.forEach(n=>n.read=true);return {unread:0}}
+  if(p==="/notification-preferences")return {push_enabled:true,nearby_alerts:true,favorite_merchant_alerts:true,nearby_radius_km:5,max_per_day:5,quiet_start:"23:00",quiet_end:"08:00",categories:[]};
+  if(p==="/ai/assistant"){const f=parseAI(body.message);const ar=/[؀-ۿ]/.test(body.message);const r=search({...f,lat:f.lat||body.lat,lng:f.lng||body.lng}).data;
+   const where=f.area?(ar?` بالقرب من ${f.area.name_ar}`:` near ${f.area.name_en}`):"";let reply;
+   if(!r.length)reply=ar?`لم أجد عروضاً متاحة تطابق طلبك${where} الآن. جرّب توسيع المسافة أو رفع الميزانية.`:`I couldn't find available offers matching that${where} right now. Try a wider radius or a higher budget.`;
+   else if(f.count)reply=ar?`يوجد حالياً ${r.length} عرضاً (${r.reduce((a,x)=>a+x.quantity_available,0)} وحدة متاحة)${where}.`:`There are ${r.length} live offers (${r.reduce((a,x)=>a+x.quantity_available,0)} portions available)${where} right now.`;
+   else reply=(ar?`وجدت ${r.length} عرضاً متاحاً${where}. أفضلها:`:`I found ${r.length} live offer${r.length>1?"s":""}${where}. Top picks:`)+"\n"+r.slice(0,4).map(x=>ar?`• ${x.title_ar} — ${x.merchant.name_ar}: ${x.price.kwd} د.ك (خصم ${x.discount_percent}٪)`:`• ${x.title_en} — ${x.merchant.name_en}: KWD ${x.price.kwd} (${x.discount_percent}% off)`).join("\n")+(ar?"\nالأسعار والكميات مباشرة من المخزون الفعلي.":"\nPrices and quantities come straight from live inventory.");
+   return {reply,engine:"rules",results:r.slice(0,5).map(x=>({id:x.id,title_en:x.title_en,title_ar:x.title_ar,merchant_en:x.merchant.name_en,merchant_ar:x.merchant.name_ar,price:x.price,discount_percent:x.discount_percent,image_url:x.image_url,distance_km:x.distance_km}))}}
+  if(p==="/food-safety-reports")return {message:"Thank you. Our food-safety team will investigate."};
+  if(p.startsWith("/auth/me")&&method==="PATCH"){Object.assign(user.profile,body);return user}
+  err("not_found","Not available in demo mode",404)}
+ function rewards(){const lv=[[0,"Food Saver","موفّر الطعام"],[100,"Green Hero","البطل الأخضر"],[400,"Sustainability Champion","بطل الاستدامة"],[1000,"Kuwait Food Rescue Ambassador","سفير إنقاذ الطعام في الكويت"]];
+  let i=lv.findLastIndex(l=>points>=l[0]);const n=lv[i+1];return {points,level:{en:lv[i][1],ar:lv[i][2],min:lv[i][0]},next_level:n?{en:n[1],ar:n[2],min:n[0],points_needed:n[0]-points}:null,
+   badges:[{slug:"first_rescue",en:"First Rescue",ar:"أول إنقاذ"}]}}
+ return {handle,demoPay:(id,s)=>handle("POST",`/demo-pay/${id}/${s}`)};
+})();
+
+/* ============================================================ UI helpers */
+const $=s=>document.querySelector(s);
+function toast(msg){const d=document.createElement("div");d.className="toast";d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function clearTimers(){S.timers.forEach(clearInterval);S.timers=[]}
+function fmtLeft(sec){if(sec<=0)return S.lang==="ar"?"انتهى":"Ended";const h=sec/3600|0,m=(sec%3600)/60|0;
+ return S.lang==="ar"?AR_NUM(h?`${h}س ${m}د`:`${m} د`):(h?`${h}h ${m}m`:`${m}m`)}
+function timeLocal(iso){return new Date(iso).toLocaleTimeString(S.lang==="ar"?"ar-KW":"en-KW",{hour:"numeric",minute:"2-digit",timeZone:"Asia/Kuwait"})}
+function secsTo(iso){return Math.max(0,(Date.parse(iso)-Date.now())/1000|0)}
+function allergenName(a){return S.lang==="ar"?(ALLERGEN_AR[a]||a):a.replace("_"," ")}
+function dietName(d){return S.lang==="ar"?(DIET_AR[d]||d):d.replace("_"," ")}
+
+function foodCard(l,wide=false){
+ const s=secsTo(l.pickup_end),urgent=s<7200,low=l.quantity_available<=3;
+ return `<button class="fcard ${wide?"wide":""}" data-go="#/listing/${l.id}" aria-label="${esc(L(l,"title"))}">
+  <div class="fimg"><img loading="lazy" src="${esc(img(l.image_url))}" alt="" onerror="this.style.opacity=0">
+   <span class="disc">-${AR_NUM(l.discount_percent)}%</span>${l.is_flash?`<span class="flash">⚡ FLASH</span>`:""}
+   <span class="fav ${S.favs.has(l.id)?"on":""}" role="button" data-fav="${l.id}" aria-label="favorite">${ic("heart")}</span>
+   <span class="timer ${urgent?"urgent":""}" data-countdown="${esc(l.pickup_end)}">${ic("clock",'style="width:14px;height:14px"')}<span>${fmtLeft(s)}</span></span>
+   <span class="left ${low?"low":""}">${AR_NUM(l.quantity_available)} ${t("left")}</span></div>
+  <div class="fbody"><div class="name">${esc(L(l,"title"))}</div>
+   <div class="merch"><img src="${esc(img(l.merchant.logo_url))}" alt="" onerror="this.remove()"><span>${esc(L(l.merchant,"name"))}</span>
+    <span>· ${ic("star",'style="width:13px;height:13px;fill:#F59E0B;stroke:#F59E0B"')} ${AR_NUM(l.merchant.rating)}</span></div>
+   <div class="price"><b>${kwd(l.price)}</b><s>${kwd(l.original_price)}</s></div>
+   <div class="tags">${(l.dietary||[]).filter(d=>d!=="halal").slice(0,2).map(d=>`<span class="tag">${esc(dietName(d))}</span>`).join("")}
+    ${(l.allergens||[]).slice(0,2).map(a=>`<span class="tag warn">${esc(allergenName(a))}</span>`).join("")}</div>
+   <div class="meta"><span>${ic("pin",'style="width:14px;height:14px;vertical-align:-2px"')} ${l.distance_km!=null?AR_NUM(l.distance_km)+" "+t("km"):""} · ${timeLocal(l.pickup_start)}–${timeLocal(l.pickup_end)}</span>
+    <span class="reserve">${t("reserve")}</span></div>
+   ${l.why?`<div class="small" style="color:var(--emerald);margin-top:8px;font-weight:600">✨ ${esc(l.why[0])}</div>`:""}
+  </div></button>`}
+
+function skeletonHome(){return `<div class="pad" style="margin-top:14px"><div class="skel" style="height:150px"></div>
+ <div class="row" style="margin-top:18px;gap:14px">${"<div class='skel' style='width:62px;height:62px'></div>".repeat(5)}</div>
+ <div class="row" style="margin-top:20px;gap:14px"><div class="skel" style="width:262px;height:290px;flex:none"></div><div class="skel" style="width:262px;height:290px;flex:none"></div></div></div>`}
+
+function tabs(active){const items=[["home","#/home","home"],["explore","#/explore","map"],["orders","#/orders","bag"],["favorites","#/favorites","heart"],["profile","#/profile","user"]];
+ return `<nav class="tabs" aria-label="main">${items.map(([k,h,i])=>`<button class="${active===k?"on":""}" data-go="${h}">${ic(i)}<span>${t(k)}</span></button>`).join("")}</nav>
+ <button class="fab" data-go="#/assistant" aria-label="${t("assistant")}">${ic("spark",'style="width:26px;height:26px"')}</button>
+ ${S.cartCount?`<button class="cartbar" data-go="#/cart"><span class="row">${ic("bag")} ${AR_NUM(S.cartCount)} · ${t("viewCart")}</span><span>${ic("chev",S.lang==="ar"?'style="transform:scaleX(-1)"':"")}</span></button>`:""}`}
+
+function header(){return `<div class="top"><div class="row between">
+  <div><div class="logo"><span class="mark">${LEAF_LOGO}</span>${S.lang==="ar"?'فود سيف <span style="color:var(--emerald)">الكويت</span>':'FoodSave<span style="color:var(--emerald)">Kuwait</span>'}</div>
+   <button class="loc" data-action="pickloc">${ic("pin",'style="width:15px;height:15px;color:var(--emerald)"')} ${t("deliver")} <b>${esc(S.lang==="ar"?S.loc.label_ar:S.loc.label_en)}</b> ▾</button></div>
+  <div class="row"><button class="iconbtn" data-go="#/notifications" aria-label="${t("notifications")}">${ic("bell")}${S.unread?`<span class="badge-dot">${AR_NUM(S.unread)}</span>`:""}</button>
+   <button class="iconbtn" data-go="#/profile" aria-label="${t("profile")}">${ic("user")}</button></div></div>
+  <label class="search">${ic("search",'style="color:var(--muted)"')}<input id="q" placeholder="${t("search")}" enterkeyhint="search" aria-label="search"><span style="color:var(--emerald)" data-go="#/explore">${ic("filter")}</span></label></div>`}
+
+/* ============================================================ screens */
+const Screens={
+async onboarding(){
+ let i=0;const slides=[["welcome1","welcome1s","bakery"],["welcome2","welcome2s","machboos"],["welcome3","welcome3s","produce"]];
+ const draw=()=>{const [h,s,im]=slides[i];$("#app").innerHTML=`<div class="onb">
+  <div class="row between"><div class="logo" style="color:#fff"><span class="mark" style="background:rgba(255,255,255,.15)">${LEAF_LOGO}</span>FoodSave Kuwait</div>
+   <button class="chip" style="background:rgba(255,255,255,.15);color:#fff;border:0" data-action="lang">${S.lang==="ar"?"English":"العربية"}</button></div>
+  <div class="art"><img src="${img("/assets/food/"+im+".jpg")}" alt=""></div>
+  <div style="text-align:center"><div class="h1" style="color:#fff;font-size:30px">${t(h)}</div><p style="opacity:.9;line-height:1.55;margin:12px 6px 0">${t(s)}</p></div>
+  <div class="dots">${slides.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div>
+  <button class="btn" style="background:#fff;color:var(--forest)" data-action="onbnext">${i<2?t("next"):t("getStarted")}</button>
+  <button class="btn" style="background:transparent;margin-top:6px" data-action="onbskip">${t("skip")}</button>
+  <p class="small" style="text-align:center;opacity:.75;margin:8px 0 0">${t("tagline")}</p></div>`};
+ S.onbNext=()=>{if(i<2){i++;draw()}else{store.set("onboarded",true);S.onboarded=true;location.hash="#/login"}};draw()},
+
+async login(){
+ let phone="",stage="phone",dev=null;
+ const draw=(errMsg)=>{$("#app").innerHTML=`<div class="screen pad" style="padding-top:22px">
+  <div class="row between"><button class="iconbtn" data-go="#/home">${ic("x")}</button><button class="chip" data-action="lang">${S.lang==="ar"?"English":"العربية"}</button></div>
+  <div style="margin:30px 0 22px"><div class="logo" style="font-size:22px"><span class="mark" style="width:46px;height:46px">${LEAF_LOGO}</span>FoodSave Kuwait</div>
+  <div class="h1" style="margin-top:22px">${t("signIn")}</div><p class="muted">${stage==="phone"?t("tagline"):t("enterCode")+" <b dir=ltr>"+esc(phone)+"</b>"}</p></div>
+  ${stage==="phone"?`<label class="small muted" style="font-weight:600">${t("phoneLabel")}</label>
+   <div class="field" style="margin-top:6px;direction:ltr"><b>🇰🇼 +965</b><input id="ph" inputmode="numeric" maxlength="9" placeholder="5XXX XXXX" autocomplete="tel-national" value=""></div>
+   <div class="field" style="margin-top:12px"><input id="nm" placeholder="${t("yourName")}" autocomplete="name"></div>
+   <button class="btn" style="margin-top:18px" data-action="sendotp">${t("sendCode")}</button>`:
+   `<div class="otp">${[0,1,2,3,4,5].map(k=>`<input inputmode="numeric" maxlength="1" data-otp="${k}" aria-label="digit ${k+1}">`).join("")}</div>
+   ${dev?`<div class="devnote" style="margin-top:16px">🔧 ${t("devCode")}: <b dir=ltr>${dev}</b> (${S.mode==="demo"?"demo":"local dev only"})</div>`:""}
+   <button class="btn" style="margin-top:18px" data-action="verifyotp">${t("verify")}</button>
+   <button class="btn outline" style="margin-top:10px" data-action="resendotp">${t("resend")}</button>`}
+  ${errMsg?`<p style="color:var(--red);font-weight:600">${esc(errMsg)}</p>`:""}
+  <button class="btn ghost" style="margin-top:14px" data-go="#/home">${t("guest")}</button>
+  <p class="small muted" style="text-align:center;margin-top:18px">${ic("lock",'style="width:14px;height:14px;vertical-align:-2px"')} By continuing you agree to the Terms & Privacy Policy.</p></div>`;
+  if(stage==="otp"){const ins=[...document.querySelectorAll("[data-otp]")];ins[0].focus();
+   ins.forEach((el,k)=>{el.oninput=()=>{el.value=el.value.replace(/\D/g,"");if(el.value&&k<5)ins[k+1].focus();if(ins.every(x=>x.value))S.verify()};
+    el.onkeydown=e=>{if(e.key==="Backspace"&&!el.value&&k)ins[k-1].focus()};
+    el.onpaste=e=>{const v=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);if(v.length===6){e.preventDefault();ins.forEach((x,j)=>x.value=v[j]);S.verify()}}})}};
+ S.sendOtp=async()=>{const v=$("#ph").value;S._name=$("#nm").value;try{const r=await API.post("/auth/otp/request",{phone:v});phone=r.phone;dev=r.dev_code;stage="otp";draw()}catch(e){draw(e.message)}};
+ S.resend=async()=>{try{const r=await API.post("/auth/otp/request",{phone});dev=r.dev_code;toast("✓")}catch(e){draw(e.message)}};
+ S.verify=async()=>{const code=[...document.querySelectorAll("[data-otp]")].map(x=>x.value).join("");if(code.length<6)return;
+  try{const r=await API.post("/auth/otp/verify",{phone,code,name:S._name||undefined,privacy_consent:true});S.token=r.token;store.set("token",r.token);S.user=r.user;await refreshBadges();location.hash="#/home"}
+  catch(e){draw(e.message)}};
+ draw()},
+
+async home(){
+ $("#app").innerHTML=`<div class="screen">${header()}${skeletonHome()}</div>${tabs("home")}`;
+ const h=await API.get(`/home?lat=${S.loc.lat}&lng=${S.loc.lng}`);
+ const imp=h.impact||{};
+ $("#app").innerHTML=`<div class="screen">${header()}
+  <div class="scroller" style="padding-top:6px">${(h.promotions||[]).map(p=>`<button class="promo" style="border:0;text-align:start" data-go="${esc(p.link?.startsWith("#")?p.link:"#/explore")}">
+    <img src="${esc(img(p.image_url))}" alt=""><div class="t">${esc(L(p,"title"))}</div><div class="s">${esc(L(p,"subtitle"))}</div></button>`).join("")}</div>
+  <div class="pad row between" style="margin-top:6px"><h2 class="h2">${t("categories")}</h2></div>
+  <div class="scroller" style="padding-top:12px">${(h.categories||[]).map(c=>`<button class="cat" data-go="#/explore?category=${c.slug}"><span class="ic">${c.icon}</span><span>${esc(L(c,"name"))}</span></button>`).join("")}</div>
+  ${h.sections.map(s=>`<div class="pad row between" style="margin-top:8px"><h2 class="h2">${s.key==="urgent"?"🔥 ":s.key==="for_you"?"✨ ":""}${esc(L(s,"title"))}</h2>
+    <button class="chip" style="padding:6px 12px" data-go="#/explore${s.key==="urgent"?"?urgent=true":s.key==="bakery"?"?category=bakery":s.key==="family"?"?type=family_meal":""}">${t("seeAll")}</button></div>
+   <div class="scroller" style="padding-top:12px">${s.items.map(l=>foodCard(l)).join("")}</div>`).join("")}
+  <div class="impact"><svg class="leafbg" viewBox="0 0 24 24"><path d="M5 21c0-9 5-15 15-16-1 10-7 15-15 16z" fill="#fff"/></svg>
+   <div class="row" style="gap:8px">${ic("leaf")}<b>${t("impactTitle")}</b></div>
+   <div class="grid"><div><div class="k">${AR_NUM(imp.meals_rescued??0)}</div><div class="l">${t("meals")}</div></div>
+    <div><div class="k">${AR_NUM(imp.food_saved_kg??0)}</div><div class="l">${t("kg")}</div></div>
+    <div><div class="k">${AR_NUM(imp.co2e_avoided_kg??0)}</div><div class="l">${t("co2")}</div></div></div>
+   <p class="small" style="opacity:.75;margin:12px 0 0">${S.lang==="ar"?"محسوبة من الطلبات المستلمة فقط. CO₂e تقديرية.":"From fulfilled orders only. CO₂e figures are estimates."}</p></div>
+  ${h.new_merchants?.length?`<div class="pad"><h2 class="h2">${S.lang==="ar"?"تجار جدد":"New on FoodSave"}</h2></div>
+   <div class="scroller" style="padding-top:12px">${h.new_merchants.map(m=>`<button class="card" style="border:0;min-width:150px;padding:14px;text-align:center" data-go="#/explore?merchant_id=${m.id}">
+    <img src="${esc(img(m.logo_url))}" style="width:54px;height:54px;border-radius:16px" alt=""><div class="h3" style="font-size:13.5px;margin-top:8px">${esc(L(m,"name"))}</div>
+    <div class="small muted">★ ${AR_NUM(m.rating)}</div></button>`).join("")}</div>`:""}
+  </div>${tabs("home")}`;
+ $("#q").onkeydown=e=>{if(e.key==="Enter")location.hash="#/explore?q="+encodeURIComponent(e.target.value)}},
+
+async explore(params){
+ const p=Object.fromEntries(new URLSearchParams(params||""));S.ex=S.ex||{view:"map",radius:15};
+ if(p.category)S.ex.category=p.category;
+ const view=p.view||S.ex.view;
+ const qs=new URLSearchParams({lat:S.loc.lat,lng:S.loc.lng,radius_km:S.ex.radius,per_page:100,sort:p.urgent?"ending":"distance",...p});
+ if(S.ex.category&&!p.category)qs.set("category",S.ex.category);if(S.ex.diet)qs.set("dietary",S.ex.diet);
+ qs.delete("view");
+ $("#app").innerHTML=`<div class="screen"><div class="top"><div class="row between"><h1 class="h1">${t("explore")}</h1>
+  <div class="seg" style="width:170px"><button class="${view==="map"?"on":""}" data-action="view" data-v="map">${t("map")}</button><button class="${view==="list"?"on":""}" data-action="view" data-v="list">${t("list")}</button></div></div>
+  <label class="search">${ic("search",'style="color:var(--muted)"')}<input id="q" value="${esc(p.q||"")}" placeholder="${t("search")}"></label></div>
+  <div class="scroller" style="padding-top:2px">${[["","all"],...(S.meta?.categories||[]).map(c=>[c.slug,c])].map(([slug,c])=>`<button class="chip ${(S.ex.category||"")===slug?"on":""}" data-action="cat" data-c="${slug}">${typeof c==="string"?t("all"):c.icon+" "+esc(L(c,"name"))}</button>`).join("")}</div>
+  <div class="scroller" style="padding-top:0">${["vegetarian","vegan","gluten_free"].map(d=>`<button class="chip ${S.ex.diet===d?"on":""}" data-action="diet" data-d="${d}">🌿 ${esc(dietName(d))}</button>`).join("")}
+   <span class="chip">${t("radius")}: <input type="range" min="1" max="60" value="${S.ex.radius}" id="rad" style="width:90px;accent-color:var(--emerald)"> <b id="radv">${AR_NUM(S.ex.radius)}</b> ${t("km")}</span></div>
+  <div id="exbody"><div class="pad"><div class="skel" style="height:430px"></div></div></div></div>${tabs("explore")}`;
+ $("#q").onkeydown=e=>{if(e.key==="Enter")location.hash="#/explore?q="+encodeURIComponent(e.target.value)};
+ $("#rad").oninput=e=>{$("#radv").textContent=AR_NUM(e.target.value)};$("#rad").onchange=e=>{S.ex.radius=+e.target.value;Screens.explore(params)};
+ const res=await API.get("/listings?"+qs.toString());
+ const items=res.data;
+ if(view==="list"){$("#exbody").innerHTML=items.length?`<div class="list">${items.map(l=>foodCard(l,true)).join("")}</div>`:emptyState("🔍",t("nothing"),t("nothingS"));return}
+ // stylized offline Kuwait map (works without map tiles); markers = live offers grouped by branch
+ const groups={};items.forEach(l=>{(groups[l.branch.id]=groups[l.branch.id]||{b:l.branch,m:l.merchant,items:[]}).items.push(l)});
+ $("#exbody").innerHTML=`<div class="mapwrap">${kuwaitMap(Object.values(groups))}<div class="mapcard" id="mapcard">
+   <div class="card" style="padding:14px"><div class="row between"><div><div class="h3">${AR_NUM(items.length)} ${t("offersHere")} · ${AR_NUM(Object.keys(groups).length)} ${S.lang==="ar"?"متاجر":"places"}</div>
+   <div class="small muted">${S.lang==="ar"?"اضغط على علامة لعرض العروض":"Tap a marker to see offers"}</div></div><button class="chip" data-action="view" data-v="list">${t("list")}</button></div></div></div></div>
+  <div class="pad" style="margin-top:16px"><h2 class="h2">${t("nearby")}</h2></div><div class="scroller" style="padding-top:12px">${items.slice(0,10).map(l=>foodCard(l)).join("")}</div>`;
+ S.mapGroups=groups},
+
+async listing(id){
+ $("#app").innerHTML=`<div class="screen"><div class="skel" style="height:300px;border-radius:0"></div><div class="pad"><div class="skel" style="height:24px;margin-top:20px"></div></div></div>`;
+ const l=await API.get(`/listings/${id}?lat=${S.loc.lat}&lng=${S.loc.lng}`);
+ let qty=1;const s=secsTo(l.pickup_end);
+ const draw=()=>{$("#app").innerHTML=`<div class="screen" style="padding-bottom:120px">
+  <div class="hero"><img src="${esc(img(l.image_url))}" alt="">
+   <button class="iconbtn back" data-back>${ic("back",S.lang==="ar"?'style="transform:scaleX(-1)"':"")}</button>
+   <button class="fav ${S.favs.has(l.id)?"on":""}" data-fav="${l.id}">${ic("heart")}</button>
+   <span class="disc" style="top:auto;bottom:44px;font-size:15px;padding:7px 12px">-${AR_NUM(l.discount_percent)}% ${t("off")}</span></div>
+  <div class="sheet">
+   <div class="row between" style="align-items:flex-start"><div><div class="h1" style="font-size:23px">${esc(L(l,"title"))}</div>
+    <button class="merch" style="border:0;background:none;padding:0;margin-top:8px" data-go="#/explore?merchant_id=${l.merchant.id}&view=list"><img src="${esc(img(l.merchant.logo_url))}" alt=""><b style="color:var(--ink)">${esc(L(l.merchant,"name"))}</b> · ★ ${AR_NUM(l.merchant.rating)} (${AR_NUM(l.merchant.rating_count)} ${t("reviews")})</button></div></div>
+   ${l.is_demo?`<div class="devnote" style="margin-top:12px">${S.lang==="ar"?"تاجر وعرض تجريبيان للعرض التوضيحي":"Demo merchant & listing for demonstration"}</div>`:""}
+   <div class="row between" style="margin-top:18px"><div><div class="price" style="margin:0"><b style="font-size:28px">${kwd(l.price)}</b><s style="font-size:15px">${kwd(l.original_price)}</s></div>
+    <div class="small" style="color:var(--emerald);font-weight:700;margin-top:2px">${t("youSave")} ${kwd(l.savings)}</div></div>
+    <div><div class="small muted" style="text-align:end;margin-bottom:4px">${t("endsIn")}</div><div class="countdown" id="cd"></div></div></div>
+   <p class="muted" style="line-height:1.6">${esc(L(l,"description"))}</p>
+   <div class="kv"><span class="ico">${ic("clock")}</span><div><div class="h3">${t("pickup")}</div><div class="muted small">${t("today")} ${timeLocal(l.pickup_start)} – ${timeLocal(l.pickup_end)}</div></div></div>
+   <div class="kv"><span class="ico">${ic("pin")}</span><div style="flex:1"><div class="h3">${esc(L(l.branch,"name"))}</div>
+    <div class="muted small">${esc(L(l.branch.area||{},"name"))}, ${esc(L(l.branch.governorate,"name"))}${l.branch.block?` · ${S.lang==="ar"?"قطعة":"Block"} ${esc(l.branch.block)}`:""}${l.distance_km!=null?` · ${AR_NUM(l.distance_km)} ${t("km")}`:""}</div>
+    ${l.branch.collection_instructions?`<div class="small" style="margin-top:4px">${esc(l.branch.collection_instructions)}</div>`:""}</div>
+    <a class="chip" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${l.branch.lat},${l.branch.lng}">${ic("nav",'style="width:15px;height:15px"')} ${t("directions")}</a></div>
+   <div class="kv"><span class="ico" style="background:#FEF3C7;color:#92400E">${ic("shield")}</span><div><div class="h3">${t("allergens")}</div>
+    <div class="tags">${l.allergens.length?l.allergens.map(a=>`<span class="tag warn">${esc(allergenName(a))}</span>`).join(""):`<span class="small muted">${t("noAllergens")}</span>`}</div></div></div>
+   <div class="kv"><span class="ico">${ic("leaf")}</span><div><div class="h3">${t("dietary")}</div><div class="tags">${l.dietary.map(d=>`<span class="tag">${esc(dietName(d))}</span>`).join("")||"—"}</div></div></div>
+   <div class="kv"><span class="ico">${ic("thermo")}</span><div><div class="h3">${t("storage")}</div><div class="muted small">${STORAGE_T[S.lang][l.storage]||l.storage}${l.storage_instructions?" — "+esc(l.storage_instructions):""}</div></div></div>
+   <div class="card" style="padding:14px;margin-top:16px;background:var(--mint);box-shadow:none"><div class="row">${ic("shield",'style="color:var(--forest)"')}<b style="color:var(--forest)">${t("safety")}</b></div>
+    <p class="small" style="margin:6px 0 0;color:var(--forest);line-height:1.5">${t("safetyNote")}</p></div>
+   <button class="btn outline" style="margin-top:12px;font-size:14px;min-height:44px" data-action="report" data-id="${l.id}">${ic("flag",'style="width:16px;height:16px"')} ${t("reportIssue")}</button>
+  </div>
+  <div style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;gap:12px;z-index:40">
+   <div class="stepper"><button data-action="qty" data-d="-1" aria-label="minus">−</button><b>${AR_NUM(qty)}</b><button data-action="qty" data-d="1" aria-label="plus">+</button></div>
+   <button class="btn" ${l.purchasable?"":"disabled"} data-action="add" data-id="${l.id}">${l.purchasable?`${t("addToCart")} · ${kwd({kwd:(l.price.fils*qty/1000).toFixed(3)})}`:t("soldOut")}</button></div></div>`;
+  const cd=()=>{const r=secsTo(l.pickup_end),h=r/3600|0,m=(r%3600)/60|0,sc=r%60;const el=$("#cd");if(el)el.innerHTML=[[h,"h"],[m,"m"],[sc,"s"]].map(([v,u])=>`<div><b>${AR_NUM(String(v).padStart(2,"0"))}</b><span>${u}</span></div>`).join("")};cd();S.timers.push(setInterval(cd,1000))};
+ S.qty=d=>{qty=Math.max(1,Math.min(l.quantity_available,qty+d));draw()};S.getQty=()=>qty;draw()},
+
+async cart(){
+ if(!S.token){location.hash="#/login";return}
+ const c=await API.get("/cart");let method="knet";
+ const draw=(msg)=>{$("#app").innerHTML=`<div class="screen" style="padding-bottom:140px"><div class="top row"><button class="iconbtn" data-back>${ic("back",S.lang==="ar"?'style="transform:scaleX(-1)"':"")}</button><h1 class="h1">${t("cart")}</h1></div>
+  ${!c.items.length?emptyState("🛍️",S.lang==="ar"?"السلة فارغة":"Your cart is empty",t("nothingS")):`
+  <div class="pad"><div class="card" style="padding:14px"><div class="row"><img src="${esc(img(c.merchant.logo_url))}" style="width:40px;height:40px;border-radius:12px"><div><div class="h3">${esc(L(c.merchant,"name"))}</div><div class="small muted">${t("pickup")}: ${timeLocal(c.items[0].listing.pickup_start)}–${timeLocal(c.items[0].listing.pickup_end)}</div></div></div></div></div>
+  <div class="list" style="margin-top:14px">${c.items.map(i=>`<div class="card row" style="padding:10px;gap:12px"><img src="${esc(img(i.listing.image_url))}" style="width:76px;height:76px;border-radius:14px;object-fit:cover">
+   <div style="flex:1;min-width:0"><div class="h3" style="font-size:14.5px">${esc(L(i.listing,"title"))}</div><div class="price" style="margin-top:4px"><b style="font-size:16px">${kwd(i.line_total)}</b></div></div>
+   <div class="stepper" style="padding:3px;gap:8px"><button data-action="cartq" data-id="${i.id}" data-q="${i.quantity-1}">−</button><b>${AR_NUM(i.quantity)}</b><button data-action="cartq" data-id="${i.id}" data-q="${i.quantity+1}">+</button></div></div>`).join("")}</div>
+  <div class="pad" style="margin-top:18px"><div class="h3">${t("coupon")}</div><div class="row" style="margin-top:8px"><div class="field" style="flex:1;height:50px"><input id="coupon" placeholder="RESCUE10" style="text-transform:uppercase"></div></div>
+   <div class="h3" style="margin-top:18px">${t("payment")}</div>
+   <div class="card" style="margin-top:8px">${[["knet","🏦"],["card","💳"],["apple_pay",""],["cash","💵"]].map(([k,e])=>`<button class="setting" data-action="method" data-m="${k}"><span style="font-size:20px">${e}</span><span style="flex:1">${t({knet:"knet",card:"card",apple_pay:"apple",cash:"cash"}[k])}</span><span style="width:22px;height:22px;border-radius:50%;border:2px solid ${method===k?"var(--emerald)":"var(--line)"};display:grid;place-items:center">${method===k?'<i style="width:11px;height:11px;border-radius:50%;background:var(--emerald)"></i>':""}</span></button>`).join("")}</div>
+   <div class="card" style="padding:16px;margin-top:16px"><div class="row between"><span class="muted">${t("subtotal")}</span><b>${kwd(c.subtotal)}</b></div>
+    <div class="row between" style="margin-top:8px;color:var(--emerald)"><span>${t("youSave")}</span><b>${kwd(c.savings)}</b></div></div>
+   ${msg?`<p style="color:var(--red);font-weight:600">${esc(msg)}</p>`:""}</div>
+  <div style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);z-index:40">
+   <button class="btn" data-action="checkout">${method==="cash"?t("payCash"):t("pay")} · ${kwd(c.subtotal)}</button>
+   <p class="small muted" style="text-align:center;margin:8px 0 0">${ic("lock",'style="width:13px;height:13px;vertical-align:-2px"')} ${S.lang==="ar"?"الدفع عبر بوابة دفع مرخصة. لا نخزن بيانات البطاقة.":"Paid via a licensed gateway. We never store card details."}</p></div>`}</div>`};
+ S.setMethod=m=>{method=m;draw()};
+ S.doCheckout=async()=>{try{const r=await API.post("/checkout",{payment_method:method,coupon_code:$("#coupon").value||null,idempotency_key:crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()});
+   S.cartCount=0;if(r.payment)return payModal(r.order,r.payment);celebrate();location.hash="#/order/"+r.order.id}catch(e){draw(e.message)}};
+ S.cartQ=async(id,q)=>{const nc=await API.patch(`/cart/items/${id}?quantity=${q}`).catch(e=>{toast(e.message);return null});if(nc){Object.assign(c,nc);S.cartCount=nc.count;draw()}};
+ draw()},
+
+async orders(params){
+ if(!S.token)return needLogin("orders");
+ const tab=new URLSearchParams(params||"").get("tab")||"active";
+ const r=await API.get("/orders?status="+tab);
+ $("#app").innerHTML=`<div class="screen"><div class="top"><h1 class="h1">${t("orders")}</h1>
+  <div class="seg" style="margin-top:12px"><button class="${tab==="active"?"on":""}" data-go="#/orders?tab=active">${t("active")}</button><button class="${tab==="past"?"on":""}" data-go="#/orders?tab=past">${t("past")}</button></div></div>
+  ${r.data.length?`<div class="list">${r.data.map(o=>`<button class="card" style="border:0;padding:14px;text-align:start" data-go="#/order/${o.id}">
+   <div class="row between"><div class="row"><img src="${esc(img(o.merchant.logo_url))}" style="width:42px;height:42px;border-radius:12px"><div><div class="h3">${esc(L(o.merchant,"name"))}</div><div class="small muted" dir="ltr">${esc(o.code)}</div></div></div>
+   <span class="status ${o.status}">${STATUS_T[S.lang][o.status]||o.status}</span></div>
+   <div class="row between" style="margin-top:12px"><span class="small muted">${o.items.map(i=>AR_NUM(i.quantity)+"× "+esc(L(i,"title"))).join(", ")}</span><b>${kwd(o.total)}</b></div>
+   ${["paid","confirmed","ready"].includes(o.status)?`<div class="btn ghost" style="margin-top:12px;min-height:42px;padding:10px">${ic("qr")} ${t("showQR")}</div>`:""}</button>`).join("")}</div>`:emptyState("🥡",t("noOrders"),t("noOrdersS"))}
+  </div>${tabs("orders")}`},
+
+async order(id){
+ const o=await API.get("/orders/"+id);const can=["paid","confirmed","ready"].includes(o.status);
+ $("#app").innerHTML=`<div class="screen"><div class="top row"><button class="iconbtn" data-go="#/orders">${ic("back",S.lang==="ar"?'style="transform:scaleX(-1)"':"")}</button><div><h1 class="h2">${esc(o.code)}</h1><span class="status ${o.status}">${STATUS_T[S.lang][o.status]}</span></div></div>
+  ${can?`<div class="pad" style="text-align:center"><div class="h2" style="margin:6px 0 14px">${o.status==="confirmed"?"":"🎉 "}${t("orderConfirmed")}</div>
+   <div class="qrbox card" id="qr"></div><p class="muted">${t("showQR")}</p>
+   <div class="small muted">${t("pinLabel")}</div><div class="pin6">${esc(o.pickup.pin)}</div></div>`:""}
+  <div class="pad" style="margin-top:14px"><div class="card" style="padding:16px">
+   <div class="row"><img src="${esc(img(o.merchant.logo_url))}" style="width:44px;height:44px;border-radius:12px"><div style="flex:1"><div class="h3">${esc(L(o.branch,"name"))}</div>
+    <div class="small muted">${t("pickup")}: ${t("today")} — ${timeLocal(o.pickup_deadline)}</div></div>
+    <a class="chip" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${o.branch.lat},${o.branch.lng}">${ic("nav",'style="width:15px;height:15px"')}</a></div>
+   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+   ${o.items.map(i=>`<div class="row between" style="margin:6px 0"><span>${AR_NUM(i.quantity)}× ${esc(L(i,"title"))}</span><b>${kwd({kwd:(i.unit_price.fils*i.quantity/1000).toFixed(3)})}</b></div>`).join("")}
+   ${o.discount?.fils?`<div class="row between muted"><span>${t("coupon")}</span><span>−${kwd(o.discount)}</span></div>`:""}
+   <div class="row between" style="margin-top:10px"><b>${t("total")}</b><b style="font-size:18px">${kwd(o.total)}</b></div>
+   <div class="row between" style="color:var(--emerald);margin-top:4px"><span>${t("youSave")}</span><b>${kwd(o.savings)}</b></div></div>
+   ${can?`<button class="btn outline" style="margin-top:14px" data-action="cancelorder" data-id="${o.id}">${t("cancelOrder")}</button>`:""}</div></div>${tabs("orders")}`;
+ if(can&&window.qrcode){const q=qrcode(0,"M");q.addData(o.pickup.qr_payload);q.make();$("#qr").innerHTML=q.createSvgTag({cellSize:6,margin:2,scalable:true}).replace(/fill="#000000"/g,'fill="#064E3B"')}},
+
+async favorites(){
+ if(!S.token)return needLogin("favorites");
+ const f=await API.get("/favorites");
+ $("#app").innerHTML=`<div class="screen"><div class="top"><h1 class="h1">${t("favorites")}</h1></div>
+  ${f.merchants.length?`<div class="scroller">${f.merchants.map(m=>`<button class="card" style="border:0;min-width:140px;padding:14px;text-align:center" data-go="#/explore?merchant_id=${m.id}&view=list"><img src="${esc(img(m.logo_url))}" style="width:52px;height:52px;border-radius:16px"><div class="h3" style="font-size:13px;margin-top:8px">${esc(L(m,"name"))}</div><div class="small" style="color:var(--emerald)">🔔 ${S.lang==="ar"?"تنبيهات مفعلة":"Alerts on"}</div></button>`).join("")}</div>`:""}
+  ${f.listings.length?`<div class="list">${f.listings.map(l=>foodCard(l,true)).join("")}</div>`:emptyState("💚",t("noFav"),t("noFavS"))}</div>${tabs("favorites")}`},
+
+async profile(){
+ if(!S.token)return needLogin("profile");
+ const [me,imp]=await Promise.all([API.get("/auth/me"),API.get("/me/impact")]);S.user=me;const rw=me.rewards;
+ const pct=rw.next_level?Math.min(100,Math.round((rw.points-rw.level.min)*100/(rw.next_level.min-rw.level.min))):100;
+ $("#app").innerHTML=`<div class="screen"><div class="top row between"><h1 class="h1">${t("profile")}</h1></div>
+  <div class="pad"><div class="row"><div style="width:64px;height:64px;border-radius:22px;background:linear-gradient(135deg,var(--emerald),var(--forest));color:#fff;display:grid;place-items:center;font-size:26px;font-weight:800">${esc((me.name||"F")[0])}</div>
+   <div><div class="h2">${esc(me.name||"FoodSaver")}</div><div class="muted small" dir="ltr">${esc(me.phone||me.email||"")}</div></div></div></div>
+  <div class="impact" style="margin-top:16px"><svg class="leafbg" viewBox="0 0 24 24"><path d="M5 21c0-9 5-15 15-16-1 10-7 15-15 16z" fill="#fff"/></svg>
+   <div class="row between"><div><div class="small" style="opacity:.8">${t("rewards")} · ${t("level")}</div><div class="h2" style="color:#fff">🏅 ${esc(L({x_en:rw.level.en,x_ar:rw.level.ar},"x"))}</div></div><div style="text-align:end"><div class="k" style="font-size:26px;font-weight:800">${AR_NUM(rw.points)}</div><div class="small" style="opacity:.8">${t("points")}</div></div></div>
+   <div class="progress" style="margin-top:12px"><div style="width:${pct}%"></div></div>
+   ${rw.next_level?`<div class="small" style="margin-top:6px;opacity:.85">${AR_NUM(rw.next_level.points_needed)} ${t("points")} ${t("toNext")} ${esc(L({x_en:rw.next_level.en,x_ar:rw.next_level.ar},"x"))}</div>`:""}
+   <div class="tags" style="margin-top:12px">${rw.badges.map(b=>`<span class="tag" style="background:rgba(255,255,255,.18);color:#fff">🏆 ${esc(L({x_en:b.en,x_ar:b.ar},"x"))}</span>`).join("")}</div></div>
+  <div class="pad"><h2 class="h2">${t("yourImpact")}</h2>
+   <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px">
+    ${[["🍱",imp.meals_rescued,t("meals")],["⚖️",imp.food_saved_kg,t("kg")],["🌍",imp.co2e_avoided_kg,t("co2")],["💰",kwd(imp.money_saved),t("saved")]].map(([e,v,l])=>`<div class="card" style="padding:16px"><div style="font-size:24px">${e}</div><div class="h2" style="margin-top:6px">${typeof v==="number"?AR_NUM(v):v}</div><div class="small muted">${l}</div></div>`).join("")}</div>
+   <button class="btn ghost" style="margin-top:12px" data-action="share">${t("share")}</button>
+   <p class="small muted">${S.lang==="ar"?"يدعم أهداف التنمية المستدامة ٢ و١٢ و١٣. أرقام CO₂e تقديرية.":"Supports UN SDGs 2, 12 & 13. CO₂e values are estimates, not audited measurements."}</p>
+   <div class="card" style="margin-top:12px">
+    <button class="setting" data-action="lang">${ic("globe")}<span style="flex:1">${t("language")}</span><b class="muted">${S.lang==="ar"?"العربية":"English"}</b></button>
+    <button class="setting" data-action="theme">${ic("moon")}<span style="flex:1">${t("darkMode")}</span><span class="switch ${S.theme==="dark"?"on":""}"></span></button>
+    <button class="setting" data-go="#/notifications">${ic("bell")}<span style="flex:1">${t("notifications")}</span>${ic("chev")}</button>
+    <button class="setting" data-action="diet-prefs">${ic("leaf")}<span style="flex:1">${t("dietPrefs")}</span><span class="small muted">${(me.profile.dietary||[]).map(dietName).join(", ")||"—"}</span></button>
+    <a class="setting" style="color:inherit;text-decoration:none" href="${S.mode==="demo"?"#/profile":"/merchant/"}">${ic("store")}<span style="flex:1">${t("forBusiness")}</span>${ic("chev")}</a>
+    <button class="setting" data-action="help">${ic("help")}<span style="flex:1">${t("help")}</span>${ic("chev")}</button></div>
+   <div class="card" style="margin-top:12px"><button class="setting" data-action="logout">${ic("logout")}<span>${t("logout")}</span></button>
+    <button class="setting" style="color:var(--red)" data-action="delete">${ic("trash")}<span>${t("deleteAcc")}</span></button></div>
+   <p class="small muted" style="text-align:center;margin:18px 0">FoodSave Kuwait v1.0 · ${t("tagline")}</p></div></div>${tabs("profile")}`},
+
+async notifications(){
+ if(!S.token)return needLogin("profile");
+ const n=await API.get("/notifications");
+ $("#app").innerHTML=`<div class="screen"><div class="top row between"><div class="row"><button class="iconbtn" data-back>${ic("back",S.lang==="ar"?'style="transform:scaleX(-1)"':"")}</button><h1 class="h1">${t("notifications")}</h1></div>
+  <button class="chip" data-action="readall">${t("markRead")}</button></div>
+  ${n.data.length?`<div class="list">${n.data.map(x=>`<button class="card row" style="border:0;padding:14px;text-align:start;align-items:flex-start;${x.read?"opacity:.7":""}" ${x.data?.order_id?`data-go="#/order/${x.data.order_id}"`:x.data?.listing_id?`data-go="#/listing/${x.data.listing_id}"`:""}>
+   <span class="kv" style="border:0;padding:0"><span class="ico">${x.kind==="new_listing"?"🔔":x.kind.includes("refund")?"💸":x.kind==="recall"?"⚠️":"✅"}</span></span>
+   <div style="flex:1"><div class="h3">${esc(L(x,"title"))}</div><div class="small muted" style="margin-top:3px;line-height:1.45">${esc(L(x,"body"))}</div></div>${x.read?"":'<i style="width:9px;height:9px;border-radius:50%;background:var(--emerald);margin-top:6px"></i>'}</button>`).join("")}</div>`:emptyState("🔕",S.lang==="ar"?"لا توجد إشعارات":"No notifications","")}
+  <div class="pad" style="margin-top:18px"><div class="card" style="padding:14px"><div class="h3">${S.lang==="ar"?"تفضيلات التنبيه":"Alert preferences"}</div>
+   <p class="small muted">${S.lang==="ar"?"تنبيهات للمتاجر المفضلة والعروض القريبة (٥ كم)، بحد أقصى ٥ يومياً، مع ساعات هدوء ١١م–٨ص.":"Alerts for favorite merchants and nearby offers (5 km), max 5/day, quiet hours 11pm–8am."}</p></div></div></div>${tabs("profile")}`;
+ S.unread=0},
+
+async assistant(){
+ if(!S.chat.length)S.chat.push({ai:true,text:S.lang==="ar"?"مرحباً! أنا مساعد فود سيف 🌱 اسألني عن الطعام المتاح بالقرب منك.":"Hi! I'm FoodSave AI 🌱 Ask me about surplus food available near you — I only answer from live inventory."});
+ const sugg=S.lang==="ar"?["كم وجبة متوفرة بالقرب مني؟","مخبوزات بأقل من ٢ د.ك","وجبات عائلية الليلة","طعام نباتي ضمن ٥ كم"]:["Find meals near Hawalli under KWD 2","Show me discounted bakery products","Family meals available this evening","Vegetarian food within 5 km","Which supermarkets have grocery offers?"];
+ const draw=()=>{$("#app").innerHTML=`<div class="screen" style="padding-bottom:150px"><div class="top row"><button class="iconbtn" data-back>${ic("back",S.lang==="ar"?'style="transform:scaleX(-1)"':"")}</button>
+  <div class="row"><span class="mark" style="width:40px;height:40px;border-radius:14px;background:linear-gradient(135deg,#10B981,#064E3B);display:grid;place-items:center;color:#fff">${ic("spark")}</span><div><div class="h3">${t("assistant")}</div><div class="small muted">${S.lang==="ar"?"يجيب من المخزون الفعلي فقط":"Answers from live inventory only"}</div></div></div></div>
+  <div class="pad" style="display:flex;flex-direction:column;gap:10px" id="chat">${S.chat.map(m=>`<div class="msg ${m.ai?"ai":"me"}">${esc(m.text)}</div>
+   ${m.results?.length?`<div class="scroller" style="padding:0 0 4px;margin:0 -18px;padding-inline:18px">${m.results.map(r=>`<button class="card" style="border:0;min-width:200px;padding:0;text-align:start" data-go="#/listing/${r.id}"><img src="${esc(img(r.image_url))}" style="width:100%;height:96px;object-fit:cover"><div style="padding:10px"><div class="h3" style="font-size:13.5px">${esc(L(r,"title"))}</div><div class="small muted">${esc(S.lang==="ar"?r.merchant_ar:r.merchant_en)}</div><b style="color:var(--emerald)">${kwd(r.price)}</b> <span class="tag" style="background:#FEF3C7;color:#92400E">-${AR_NUM(r.discount_percent)}%</span></div></button>`).join("")}</div>`:""}`).join("")}
+   ${S.thinking?`<div class="msg ai">…</div>`:""}</div>
+  <div style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;padding:10px 0 calc(12px + env(safe-area-inset-bottom));background:var(--bg);z-index:40">
+   <div class="scroller" style="padding-bottom:8px">${sugg.map(s=>`<button class="chip" data-action="ask" data-q="${esc(s)}">${esc(s)}</button>`).join("")}</div>
+   <div class="pad row"><div class="field" style="flex:1;height:52px"><input id="aiq" placeholder="${t("askAnything")}" maxlength="500"></div><button class="iconbtn" style="width:52px;height:52px;background:var(--emerald);color:#fff;border:0" data-action="ask">${ic("send",S.lang==="ar"?'style="transform:scaleX(-1)"':"")}</button></div></div></div>`;
+  const inp=$("#aiq");inp.onkeydown=e=>{if(e.key==="Enter")S.ask(inp.value)};window.scrollTo(0,document.body.scrollHeight)};
+ S.ask=async q=>{q=(q||"").trim();if(!q||S.thinking)return;S.chat.push({text:q});S.thinking=true;draw();
+  try{const r=await API.post("/ai/assistant",{message:q,lat:S.loc.lat,lng:S.loc.lng});S.chat.push({ai:true,text:r.reply,results:r.results})}catch(e){S.chat.push({ai:true,text:e.message})}
+  S.thinking=false;draw()};
+ draw()}
+};
+
+/* ============================================================ components */
+function emptyState(em,title,sub){return `<div class="empty"><div class="em">${em}</div><div class="h2" style="color:var(--ink);margin-top:10px">${esc(title)}</div><p>${esc(sub)}</p><button class="btn ghost" style="max-width:240px;margin:12px auto 0" data-go="#/home">${t("home")}</button></div>`}
+function needLogin(tab){$("#app").innerHTML=`<div class="screen">${emptyState("🔐",t("guestSignIn"),t("tagline")).replace(`data-go="#/home">${t("home")}`,`data-go="#/login">${t("signIn")}`)}</div>${tabs(tab)}`}
+
+function kuwaitMap(groups){
+ const B={minLat:28.5,maxLat:30.12,minLng:46.52,maxLng:48.5},Wd=440,Hd=430;
+ const P=(lat,lng)=>[((lng-B.minLng)/(B.maxLng-B.minLng))*Wd,((B.maxLat-lat)/(B.maxLat-B.minLat))*Hd];
+ const outline=[[30.1,47.95],[30.0,48.02],[29.96,48.17],[29.86,48.15],[29.73,48.3],[29.6,48.18],[29.55,48.02],[29.48,47.82],[29.43,47.72],[29.37,47.66],
+  [29.35,47.72],[29.33,47.82],[29.34,47.92],[29.37,47.97],[29.39,48.0],[29.37,48.05],[29.33,48.09],[29.27,48.09],[29.18,48.1],[29.08,48.15],[28.92,48.25],
+  [28.75,48.38],[28.53,48.42],[28.53,47.65],[28.55,47.0],[28.98,46.55],[29.1,46.55],[29.4,46.9],[29.72,47.35],[29.97,47.68],[30.1,47.95]];
+ const poly=outline.map(([a,b])=>P(a,b).map(v=>v.toFixed(1)).join(",")).join(" ");
+ const failaka=[[29.47,48.29],[29.43,48.36],[29.41,48.33],[29.44,48.26]].map(([a,b])=>P(a,b).join(",")).join(" ");
+ const govLabels=(S.meta?.governorates||[]).map(g=>{const [x,y]=P(g.lat,g.lng);return `<text class="gl" x="${x}" y="${y+18}" font-size="10" fill="#047857" opacity=".55" text-anchor="middle" font-weight="700">${esc(L(g,"name")).toUpperCase()}</text>`}).join("");
+ const pins=groups.map(g=>{const [x,y]=P(g.b.lat,g.b.lng);const min=Math.min(...g.items.map(i=>i.price.fils));
+  return `<g class="pin" data-pin="${g.b.id}" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><rect x="-28" y="-30" width="56" height="22" rx="11" fill="#064E3B"/><text x="0" y="-15" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="800">${(min/1000).toFixed(3)}</text>
+   <path d="M-5 -9 0 -2 5 -9z" fill="#064E3B"/><circle r="4" fill="#84CC16" stroke="#fff" stroke-width="2"/></g>`}).join("");
+ const [ux,uy]=P(S.loc.lat,S.loc.lng);
+ return `<svg viewBox="0 0 ${Wd} ${Hd}" id="kmap" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Kuwait map">
+  <defs><pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#059669" opacity=".12"/></pattern></defs>
+  <g id="mapg"><polygon points="${poly}" fill="#F4F1E6" stroke="#9AD7B9" stroke-width="2"/><polygon points="${poly}" fill="url(#dots)"/>
+  <polygon points="${failaka}" fill="#F4F1E6" stroke="#9AD7B9"/>${govLabels}
+  <g class="me" transform="translate(${ux},${uy})"><circle r="22" fill="#3B82F6" opacity=".15"/><circle r="6" fill="#3B82F6" stroke="#fff" stroke-width="2.5"/></g>${pins}</g>
+  <text x="12" y="${Hd-10}" font-size="9" fill="#475569">Stylized map · use Directions for navigation</text></svg>`}
+
+function mapZoom(){const svg=$("#kmap");if(!svg)return;const g=$("#mapg");let s=2.4,tx=0,ty=0,drag=null;
+ const [cx,cy]=(()=>{const B={minLat:28.5,maxLat:30.12,minLng:46.52,maxLng:48.5};return [((S.loc.lng-B.minLng)/(B.maxLng-B.minLng))*440,((B.maxLat-S.loc.lat)/(B.maxLat-B.minLat))*430]})();
+ s=5;tx=220-cx*s;ty=215-cy*s;const pins=[...svg.querySelectorAll("[data-x]")];
+ const ap=()=>{g.setAttribute("transform",`translate(${tx},${ty}) scale(${s})`);pins.forEach(p=>p.setAttribute("transform",`translate(${p.dataset.x},${p.dataset.y}) scale(${1/s})`));
+  svg.querySelectorAll(".gl").forEach(t=>t.setAttribute("font-size",10/s*1.6));svg.querySelectorAll(".me").forEach(c=>c.setAttribute("transform",`translate(${ux},${uy}) scale(${1/s*1.5})`))};
+ const [ux,uy]=[cx,cy];ap();
+ svg.onwheel=e=>{e.preventDefault();const k=e.deltaY<0?1.15:1/1.15;const ns=Math.min(14,Math.max(1,s*k));tx=220-(220-tx)*ns/s;ty=215-(215-ty)*ns/s;s=ns;ap()};
+ svg.ondblclick=()=>{const ns=Math.min(14,s*1.6);tx=220-(220-tx)*ns/s;ty=215-(215-ty)*ns/s;s=ns;ap()};
+ svg.onpointerdown=e=>{drag=[e.clientX,e.clientY,tx,ty]};svg.onpointermove=e=>{if(drag){tx=drag[2]+(e.clientX-drag[0])*440/svg.clientWidth;ty=drag[3]+(e.clientY-drag[1])*430/svg.clientHeight;ap()}};
+ svg.onpointerup=svg.onpointerleave=()=>drag=null}
+
+function payModal(order,pay){
+ const ov=$("#overlay");
+ ov.innerHTML=`<div style="position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:80;display:grid;place-items:end center">
+  <div class="card" style="width:100%;max-width:440px;border-radius:28px 28px 0 0;padding:24px 20px calc(24px + env(safe-area-inset-bottom));text-align:center;animation:fade .2s">
+   <div class="devnote">${t("demoPay")}</div><div style="font-size:40px;margin-top:14px">🏦</div><div class="h2">KNET · ${esc(order.code)}</div>
+   <div class="h1" style="margin:10px 0 18px;color:var(--emerald)">${kwd(order.total)}</div>
+   <button class="btn" data-action="paynow" data-s="CAPTURED">${t("approve")}</button><button class="btn outline" style="margin-top:10px" data-action="paynow" data-s="FAILED">${t("decline")}</button>
+   <p class="small muted">${S.lang==="ar"?"في الإنتاج تتم هذه الخطوة على صفحة بوابة الدفع المرخصة.":"In production this step happens on the licensed payment gateway's hosted page."}</p></div></div>`;
+ S.payNow=async s=>{if(S.mode==="demo")await Mock.demoPay(order.id,s);else await fetch(`/pay/mock/${pay.provider_ref}/complete?status=${s}`,{method:"POST"});
+  ov.innerHTML="";if(s==="CAPTURED"){celebrate();location.hash="#/order/"+order.id}else{toast(S.lang==="ar"?"تم رفض الدفع":"Payment declined");location.hash="#/orders"}}}
+
+function celebrate(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("canvas");c.className="confetti";c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);
+ const x=c.getContext("2d"),cols=["#059669","#84CC16","#F59E0B","#D1FAE5","#064E3B"];const ps=Array.from({length:120},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*12,vy:Math.random()*-12-3,r:Math.random()*6+3,c:cols[Math.random()*5|0],a:Math.random()*6}));
+ let f=0;(function tick(){x.clearRect(0,0,c.width,c.height);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);x.restore()});
+  if(++f<110)requestAnimationFrame(tick);else c.remove()})()}
+
+function askConfirm(msg){return new Promise(res=>{S._cres=res;sheet(`<div class="h2">${esc(msg)}</div><div class="row" style="margin-top:18px"><button class="btn outline" data-action="cno">${t("cancel")}</button><button class="btn" style="background:var(--red)" data-action="cyes">OK</button></div>`)})}
+function sheet(html){const ov=$("#overlay");ov.innerHTML=`<div style="position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:80;display:grid;place-items:end center" data-closesheet>
+ <div class="card" style="width:100%;max-width:440px;border-radius:28px 28px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));max-height:80vh;overflow:auto" onclick="event.stopPropagation()">${html}</div></div>`}
+
+async function refreshBadges(){if(!S.token)return;try{const [c,n,f]=await Promise.all([API.get("/cart"),API.get("/notifications"),API.get("/favorites")]);S.cartCount=c.count;S.unread=n.unread;S.favs=new Set(f.listings.map(l=>l.id))}catch(e){if(e.status===401){S.token=null;store.set("token",null)}}}
+
+/* ============================================================ events */
+document.addEventListener("click",async e=>{
+ const el=e.target.closest("[data-fav],[data-go],[data-action],[data-back],[data-pin],[data-closesheet]");if(!el)return;
+ if(el.dataset.closesheet!==undefined&&e.target===el){$("#overlay").innerHTML="";return}
+ if(el.dataset.fav){e.preventDefault();e.stopPropagation();if(!S.token){location.hash="#/login";return}const id=+el.dataset.fav;
+  if(S.favs.has(id)){S.favs.delete(id);el.classList.remove("on");API.del("/favorites?listing_id="+id)}else{S.favs.add(id);el.classList.add("on");API.post("/favorites",{listing_id:id})}return}
+ if(el.dataset.pin){const g=S.mapGroups[el.dataset.pin];$("#mapcard").innerHTML=`<div class="card" style="padding:12px"><div class="row between"><div class="row"><img src="${esc(img(g.m.logo_url))}" style="width:38px;height:38px;border-radius:11px"><div><div class="h3">${esc(L(g.m,"name"))}</div><div class="small muted">${AR_NUM(g.items.length)} ${t("offersHere")} · ★ ${AR_NUM(g.m.rating)}</div></div></div><a class="chip" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${g.b.lat},${g.b.lng}">${ic("nav",'style="width:15px;height:15px"')}</a></div>
+  <div class="scroller" style="padding:10px 0 0;margin:0">${g.items.map(l=>`<button class="row card" style="border:0;min-width:230px;padding:8px;box-shadow:none;background:var(--soft)" data-go="#/listing/${l.id}"><img src="${esc(img(l.image_url))}" style="width:54px;height:54px;border-radius:12px;object-fit:cover"><div style="text-align:start"><div class="small" style="font-weight:700">${esc(L(l,"title"))}</div><b style="color:var(--emerald);font-size:14px">${kwd(l.price)}</b> <s class="small muted">${l.original_price.kwd}</s></div></button>`).join("")}</div></div>`;return}
+ if(el.dataset.back!==undefined){history.length>1?history.back():location.hash="#/home";return}
+ if(el.dataset.go){location.hash=el.dataset.go;return}
+ const a=el.dataset.action;
+ try{switch(a){
+  case "lang":S.lang=S.lang==="en"?"ar":"en";store.set("lang",S.lang);applyLang();route();break;
+  case "theme":S.theme=S.theme==="dark"?"light":"dark";store.set("theme",S.theme);document.documentElement.dataset.theme=S.theme;route();break;
+  case "onbnext":S.onbNext();break;
+  case "onbskip":store.set("onboarded",true);S.onboarded=true;location.hash="#/home";break;
+  case "sendotp":S.sendOtp();break;case "verifyotp":S.verify();break;case "resendotp":S.resend();break;
+  case "view":S.ex.view=el.dataset.v;location.hash="#/explore?view="+el.dataset.v+(S.ex.category?"&category="+S.ex.category:"");break;
+  case "cat":S.ex.category=el.dataset.c||null;location.hash="#/explore?view="+S.ex.view+(S.ex.category?"&category="+S.ex.category:"");if(!S.ex.category)route();break;
+  case "diet":S.ex.diet=S.ex.diet===el.dataset.d?null:el.dataset.d;route();break;
+  case "qty":S.qty(+el.dataset.d);break;
+  case "add":{if(!S.token){toast(t("guestSignIn"));location.hash="#/login";return}
+   try{const c=await API.post("/cart/items",{listing_id:+el.dataset.id,quantity:S.getQty()});S.cartCount=c.count;toast("✓ "+t("added"));location.hash="#/cart"}
+   catch(err){if(err.code==="cart_merchant_conflict"){sheet(`<div class="h2">${t("cartConflict")}</div><div class="row" style="margin-top:18px"><button class="btn outline" data-closesheet>${t("cancel")}</button><button class="btn" data-action="replacecart" data-id="${el.dataset.id}">${t("replace")}</button></div>`)}else toast(err.message)}break}
+  case "replacecart":{const c=await API.post("/cart/items",{listing_id:+el.dataset.id,quantity:S.getQty(),replace_cart:true});S.cartCount=c.count;$("#overlay").innerHTML="";location.hash="#/cart";break}
+  case "method":S.setMethod(el.dataset.m);break;
+  case "checkout":S.doCheckout();break;
+  case "cartq":S.cartQ(el.dataset.id,+el.dataset.q);break;
+  case "paynow":S.payNow(el.dataset.s);break;
+  case "cyes":$("#overlay").innerHTML="";S._cres?.(true);break;
+  case "cno":$("#overlay").innerHTML="";S._cres?.(false);break;
+  case "cancelorder":if(await askConfirm(t("cancelOrder")+"?")){await API.post(`/orders/${el.dataset.id}/cancel`,{reason:"customer_request"});route()}break;
+  case "readall":await API.post("/notifications/read-all");S.unread=0;route();break;
+  case "ask":S.ask(el.dataset.q||$("#aiq").value);break;
+  case "logout":await API.post("/auth/logout").catch(()=>{});S.token=null;store.set("token",null);S.cartCount=0;toast(t("signedOut"));location.hash="#/home";break;
+  case "delete":if(await askConfirm(t("deleteAcc")+"?")){await API.del("/auth/me");S.token=null;store.set("token",null);location.hash="#/home"}break;
+  case "share":{const imp=await API.get("/me/impact");const txt=S.lang==="ar"?imp.share_card.ar:imp.share_card.en;if(navigator.share)navigator.share({text:txt}).catch(()=>{});else{navigator.clipboard?.writeText(txt);toast("📋 "+txt)}break}
+  case "report":sheet(`<div class="h2">${t("reportIssue")}</div><div class="list" style="padding:0;margin-top:14px">${["spoiled","allergen","temperature","foreign_object","mislabelled","other"].map(r=>`<button class="btn outline" data-action="sendreport" data-r="${r}" data-id="${el.dataset.id}">${r.replace("_"," ")}</button>`).join("")}</div>`);break;
+  case "sendreport":{const r=await API.post("/food-safety-reports",{listing_id:+el.dataset.id,reason:el.dataset.r});$("#overlay").innerHTML="";toast("✓ "+r.message);break}
+  case "pickloc":sheet(`<div class="h2">${t("deliver")}</div><div class="list" style="padding:0;margin-top:14px">
+   <button class="btn ghost" data-action="gps">📍 ${S.lang==="ar"?"استخدم موقعي الحالي":"Use my current location"}</button>
+   ${(S.meta?.areas||[]).map(a=>`<button class="setting" style="border-radius:12px" data-action="setloc" data-lat="${a.lat}" data-lng="${a.lng}" data-en="${esc(a.name_en)}" data-ar="${esc(a.name_ar)}">${ic("pin")}<span>${esc(L(a,"name"))}</span></button>`).join("")}</div>`);break;
+  case "setloc":S.loc={lat:+el.dataset.lat,lng:+el.dataset.lng,label_en:el.dataset.en,label_ar:el.dataset.ar};store.set("loc",S.loc);$("#overlay").innerHTML="";route();break;
+  case "gps":navigator.geolocation?.getCurrentPosition(p=>{const {latitude:la,longitude:ln}=p.coords;if(la<28.4||la>30.2||ln<46.5||ln>48.6){toast(S.lang==="ar"?"خارج الكويت — اختر منطقة":"Outside Kuwait — pick an area");return}
+    S.loc={lat:la,lng:ln,label_en:"Current location",label_ar:"موقعي الحالي"};store.set("loc",S.loc);$("#overlay").innerHTML="";route()},()=>toast(S.lang==="ar"?"تعذر تحديد الموقع":"Location unavailable"));break;
+  case "diet-prefs":{const cur=new Set(S.user?.profile?.dietary||[]);sheet(`<div class="h2">${t("dietPrefs")}</div><div class="tags" style="margin-top:14px;gap:8px">${["vegetarian","vegan","gluten_free","dairy_free"].map(d=>`<button class="chip ${cur.has(d)?"on":""}" data-action="toggled" data-d="${d}">${esc(dietName(d))}</button>`).join("")}</div><button class="btn" style="margin-top:18px" data-action="savediet">✓</button>`);S._diet=cur;break}
+  case "toggled":S._diet.has(el.dataset.d)?S._diet.delete(el.dataset.d):S._diet.add(el.dataset.d);el.classList.toggle("on");break;
+  case "savediet":await API.patch("/auth/me",{dietary:[...S._diet]});$("#overlay").innerHTML="";route();break;
+  case "help":sheet(`<div class="h2">${t("help")}</div><p class="muted" style="line-height:1.6">${S.lang==="ar"?"للمساعدة في طلب، افتح الطلب وتواصل مع الدعم. لسلامة الغذاء استخدم زر الإبلاغ في صفحة العرض.":"For help with an order, open it and contact support. For food-safety concerns, use “Report a food safety issue” on the offer page."}</p><button class="btn" data-closesheet onclick="document.getElementById('overlay').innerHTML=''">OK</button>`);break;
+ }}catch(err){toast(err.message)}
+});
+
+/* ============================================================ router */
+function applyLang(){document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==="ar"?"rtl":"ltr"}
+async function route(){
+ clearTimers();const h=location.hash||"#/home";const [path,params]=h.slice(2).split("?");const [name,id]=path.split("/");
+ if(!S.onboarded&&name!=="login"){return Screens.onboarding()}
+ try{
+  if(name==="listing")await Screens.listing(id);else if(name==="order")await Screens.order(id);
+  else if(Screens[name])await Screens[name](params);else await Screens.home();
+  if(name==="explore")mapZoom();
+ }catch(e){$("#app").innerHTML=`<div class="screen">${emptyState("⚠️",S.lang==="ar"?"حدث خطأ":"Something went wrong",e.message)}</div>${tabs("home")}`}
+ if(name!=="listing")window.scrollTo(0,0);
+ // live countdowns on cards
+ S.timers.push(setInterval(()=>document.querySelectorAll("[data-countdown]").forEach(el=>{const s=secsTo(el.dataset.countdown);el.querySelector("span").textContent=fmtLeft(s);el.classList.toggle("urgent",s<7200)}),30000));
+}
+window.addEventListener("hashchange",route);
+
+(async function boot(){
+ document.documentElement.dataset.theme=S.theme;applyLang();
+ try{const r=await fetch("/health",{cache:"no-store"});const j=await r.json();if(j.status!=="ok")throw 0;S.mode="live"}catch(e){S.mode="demo";S.token=null}
+ if(S.mode==="demo"){const d=document.createElement("div");d.className="demo-ribbon";d.textContent=t("demoMode")+" · OTP 123456";document.body.appendChild(d)}
+ S.meta=await API.get("/meta").catch(()=>null);
+ await refreshBadges();
+ if("serviceWorker" in navigator&&S.mode==="live")navigator.serviceWorker.register("sw.js").catch(()=>{});
+ route();
+})();
+</script>
+</body>
+</html>
