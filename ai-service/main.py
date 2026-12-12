@@ -12,13 +12,15 @@ from pydantic import BaseModel, Field
 
 from foodsave_ai.assistant import parse_query
 from foodsave_ai.forecasting import forecast_surplus, unsold_insights
-from foodsave_ai.listing_writer import write_openai, write_rules
+from foodsave_ai.listing_writer import write_gemini, write_openai, write_rules
 from foodsave_ai.pricing import recommend_price
 from foodsave_ai.recommend import rank
 
 TOKEN = os.getenv("AI_INTERNAL_TOKEN", "dev-internal-token")
 OPENAI_KEY = os.getenv("OPENAI_API_KEY", "")
 OPENAI_MODEL = os.getenv("OPENAI_MODEL", "gpt-4o-mini")
+GEMINI_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.7-flash")
 
 app = FastAPI(title="FoodSave Kuwait AI Service", version="1.0.0")
 
@@ -30,7 +32,7 @@ def auth(authorization: str = Header("")):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "openai_configured": bool(OPENAI_KEY)}
+    return {"status": "ok", "openai_configured": bool(OPENAI_KEY), "gemini_configured": bool(GEMINI_KEY)}
 
 
 class ForecastIn(BaseModel):
@@ -91,6 +93,12 @@ class WriterIn(BaseModel):
 
 @app.post("/v1/listing-writer", dependencies=[Depends(auth)])
 def writer(body: WriterIn):
+    if GEMINI_KEY:
+        try:
+            return write_gemini(body.product_name, body.category, body.notes, body.merchant, api_key=GEMINI_KEY,
+                                model=GEMINI_MODEL)
+        except Exception:  # noqa: BLE001 — fall back
+            pass
     if OPENAI_KEY:
         try:
             return write_openai(body.product_name, body.category, body.notes, body.merchant, api_key=OPENAI_KEY,

@@ -123,3 +123,48 @@ def test_service_requires_internal_token():
     r = c.post("/v1/forecast", json={"history": history(40), "horizon_days": 3},
                headers={"Authorization": "Bearer dev-internal-token"})
     assert r.status_code == 200 and len(r.json()["days"]) == 3 and r.json()["insights"]
+
+
+def test_gemini_path_is_grounded_by_function_calls():
+    from foodsave_ai.assistant import gemini_chat
+    from foodsave_ai.listing_writer import write_gemini
+    calls = []
+
+    class R:
+        def __init__(self, data):
+            self.data = data
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self.data
+
+    def fake_post(url, headers=None, json=None):
+        calls.append((url, headers, json))
+        if len(calls) == 1:
+            return R({"candidates": [{"content": {"role": "model", "parts": [
+                {"functionCall": {"name": "search_listings", "args": {"category": "bakery", "area": "Hawalli"}}}]}}]})
+        return R({"candidates": [{"content": {"role": "model", "parts": [{"text": "Here are bakery deals."}]}}]})
+
+    seen = {}
+
+    def search(params):
+        seen.update(params)
+        return {"data": [], "meta": {"total": 0}}
+
+    out = gemini_chat("bakery in hawalli", api_key="k", model="gemini-test", search_fn=search,
+                      areas=[{"name_en": "Hawalli", "lat": 29.3, "lng": 48.0}], http_post=fake_post)
+    assert out == {"reply": "Here are bakery deals.", "results": [], "engine": "gemini"}
+    assert seen["category"] == "bakery" and seen["lat"] == 29.3
+    url, headers, body = calls[1]
+    assert "gemini-test:generateContent" in url and headers["x-goog-api-key"] == "k"
+    assert body["contents"][-1]["parts"][0]["functionResponse"]["name"] == "search_listings"
+    assert body["tools"][0]["functionDeclarations"][0]["name"] == "search_listings"
+
+    def fake_writer(url, headers=None, json=None):
+        return R({"candidates": [{"content": {"parts": [{"text": '{"title_en": "Zaatar Rescue", "suggested_category": "nope"}'}]}}]})
+
+    w = write_gemini("Zaatar manakeesh", None, "", "Demo", api_key="k", model="m", http_post=fake_writer)
+    assert w["engine"] == "gemini" and w["title_en"] == "Zaatar Rescue" and w["suggested_category"] == "meals"
+    assert "allergens" in w["safety_fields_require_merchant_input"]

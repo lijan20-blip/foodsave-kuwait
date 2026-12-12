@@ -13,3 +13,4 @@ mobile-app/ios/
 mobile-app/.flutter-plugins*
 mobile-app/pubspec.lock
 node_modules/
+_site/

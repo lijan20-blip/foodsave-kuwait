@@ -107,7 +107,13 @@ def write_listing(db: Session, user: User, name: str, category: str | None, note
                                          "merchant": merchant})
     if not out:
         out = None
-        if settings.openai_api_key:
+        if settings.gemini_api_key:
+            try:
+                out = listing_writer.write_gemini(name, category, notes, merchant, api_key=settings.gemini_api_key,
+                                                  model=settings.gemini_model)
+            except Exception as e:  # noqa: BLE001
+                log.warning("Gemini listing writer failed: %s", e)
+        if not out and settings.openai_api_key:
             try:
                 out = listing_writer.write_openai(name, category, notes, merchant, api_key=settings.openai_api_key,
                                                   model=settings.openai_model)
@@ -150,7 +156,13 @@ def assistant_chat(db: Session, user: User | None, message: str, lat: float | No
         return base(params)
 
     out = None
-    if settings.openai_api_key:
+    if settings.gemini_api_key:
+        try:
+            out = ai_assistant.gemini_chat(message, api_key=settings.gemini_api_key, model=settings.gemini_model,
+                                           search_fn=search, areas=areas)
+        except Exception as e:  # noqa: BLE001
+            log.warning("Gemini assistant failed, trying next engine: %s", e)
+    if not out and settings.openai_api_key:
         try:
             out = ai_assistant.openai_chat(message, api_key=settings.openai_api_key, model=settings.openai_model,
                                            search_fn=search, areas=areas)

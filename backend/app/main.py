@@ -85,7 +85,7 @@ def health():
         c.execute(text("SELECT 1"))
     return {"status": "ok", "env": settings.app_env, "payment_gateway": settings.payment_gateway,
             "ai": "remote" if settings.ai_service_url else "in-process",
-            "openai": bool(settings.openai_api_key), "otp_dev_mode": settings.otp_dev_mode and not settings.is_production}
+            "openai": bool(settings.openai_api_key), "gemini": bool(settings.gemini_api_key), "otp_dev_mode": settings.otp_dev_mode and not settings.is_production}
 
 
 @app.get("/", include_in_schema=False)

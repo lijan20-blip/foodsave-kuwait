@@ -22,6 +22,11 @@ it with a QR code or PIN. Every collected order feeds a measurable impact dashbo
 > endpoint could be run and tested. The API contract (`docs/api/openapi.json`) is framework-neutral if you later port
 > it to Laravel.
 
+## 🌐 Live web app & Android download
+- Web app (demo mode): https://lijan20-blip.github.io/foodsave-kuwait/
+- Android APK: https://github.com/lijan20-blip/foodsave-kuwait/releases/download/android-latest/FoodSave-Kuwait.apk
+- AI: FoodSave AI uses Google AI Studio (Gemini) when `GEMINI_API_KEY` is set on the server, else OpenAI, else built-in rules.
+
 ## ⚡ Quick start (5 minutes, no external services)
 
 ```bash

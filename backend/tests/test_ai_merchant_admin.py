@@ -63,3 +63,48 @@ def test_directory_import_dedupes_and_stays_unclaimed(client, admin):
     assert r == {"created": 1, "skipped_duplicates_or_invalid": 1}
     names = [x["title_en"] for x in client.get("/api/v1/listings?per_page=100").json()["data"]]
     assert "Test Grill" not in names
+
+
+def test_assistant_uses_gemini_when_key_set_and_stays_grounded(client, monkeypatch):
+    import httpx
+
+    from app.config import settings
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    calls = []
+
+    class R:
+        def __init__(self, d):
+            self.d = d
+
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return self.d
+
+    def fake_post(url, **kw):
+        calls.append(kw["json"])
+        if len(calls) == 1:
+            return R({"candidates": [{"content": {"role": "model", "parts": [
+                {"functionCall": {"name": "search_listings", "args": {"category": "bakery"}}}]}}]})
+        items = kw["json"]["contents"][-1]["parts"][0]["functionResponse"]["response"]["items"]
+        return R({"candidates": [{"content": {"parts": [{"text": f"Found {len(items)} bakery offers."}]}}]})
+
+    monkeypatch.setattr(httpx, "post", fake_post)
+    r = client.post("/api/v1/ai/assistant", json={"message": "bakery deals"}).json()
+    assert r["engine"] == "gemini" and r["results"]
+    assert all(client.get(f"/api/v1/listings/{x['id']}").status_code == 200 for x in r["results"])
+
+
+def test_assistant_falls_back_to_rules_when_gemini_fails(client, monkeypatch):
+    import httpx
+
+    from app.config import settings
+    monkeypatch.setattr(settings, "gemini_api_key", "bad-key")
+
+    def boom(url, **kw):
+        raise httpx.ConnectError("offline")
+
+    monkeypatch.setattr(httpx, "post", boom)
+    r = client.post("/api/v1/ai/assistant", json={"message": "Show me discounted bakery products"}).json()
+    assert r["engine"] == "rules" and r["results"]

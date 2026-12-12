@@ -53,6 +53,9 @@ class Settings:
     ai_internal_token: str = field(default_factory=lambda: os.getenv("AI_INTERNAL_TOKEN", "dev-internal-token"))
     openai_api_key: str = field(default_factory=lambda: os.getenv("OPENAI_API_KEY", ""))
     openai_model: str = field(default_factory=lambda: os.getenv("OPENAI_MODEL", "gpt-4o-mini"))
+    # Google AI Studio (Gemini API). Preferred over OpenAI when set. Model name is configurable.
+    gemini_api_key: str = field(default_factory=lambda: os.getenv("GEMINI_API_KEY", ""))
+    gemini_model: str = field(default_factory=lambda: os.getenv("GEMINI_MODEL", "gemini-3.7-flash"))
 
     # Push
     fcm_server_key: str = field(default_factory=lambda: os.getenv("FCM_CREDENTIALS_JSON", ""))

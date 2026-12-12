@@ -183,6 +183,52 @@ def openai_chat(message: str, *, api_key: str, model: str, search_fn: Callable[[
     raise RuntimeError("assistant loop exceeded")
 
 
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+
+
+def gemini_chat(message: str, *, api_key: str, model: str, search_fn: Callable[[dict], dict],
+                areas: list[dict], http_post: Callable | None = None) -> dict:
+    """Google AI Studio (Gemini API) function-calling loop. Same grounding rules as OpenAI:
+    the model must call search_listings and may only mention items it returns. Raises on failure."""
+    import httpx
+
+    post = http_post or (lambda url, **kw: httpx.post(url, timeout=20, **kw))
+    decl = dict(SEARCH_TOOL["function"])
+    contents = [{"role": "user", "parts": [{"text": sanitize(message)}]}]
+    found: list[dict] = []
+    headers = {"x-goog-api-key": api_key, "Content-Type": "application/json"}
+    for _ in range(3):
+        r = post(GEMINI_URL.format(model=model), headers=headers,
+                 json={"systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]}, "contents": contents,
+                       "tools": [{"functionDeclarations": [decl]}],
+                       "generationConfig": {"temperature": 0.3, "maxOutputTokens": 600}})
+        r.raise_for_status()
+        content = r.json()["candidates"][0]["content"]
+        calls = [p["functionCall"] for p in content.get("parts", []) if "functionCall" in p]
+        if not calls:
+            text = "".join(p.get("text", "") for p in content.get("parts", []))
+            return {"reply": text.strip(), "results": found, "engine": "gemini"}
+        contents.append(content)
+        responses = []
+        for call in calls[:2]:
+            args = dict(call.get("args") or {})
+            area = (args.pop("area", "") or "").lower()
+            for a in areas:
+                if area and (a["name_en"].lower() == area or a.get("name_ar") == area):
+                    args.update(lat=a["lat"], lng=a["lng"], radius_km=args.get("radius_km", 4.0))
+            res = search_fn(args)
+            found = res["data"]
+            compact = [{"id": x["id"], "title_en": x["title_en"], "title_ar": x["title_ar"],
+                        "merchant": x["merchant"]["name_en"], "price_kwd": x["price"]["kwd"],
+                        "was_kwd": x["original_price"]["kwd"], "discount_pct": x["discount_percent"],
+                        "left": x["quantity_available"], "distance_km": x.get("distance_km"),
+                        "pickup_end": x["pickup_end"]} for x in found[:8]]
+            responses.append({"functionResponse": {"name": call["name"],
+                                                   "response": {"total": res["meta"]["total"], "items": compact}}})
+        contents.append({"role": "user", "parts": responses})
+    raise RuntimeError("assistant loop exceeded")
+
+
 def rule_chat(message: str, *, search_fn: Callable[[dict], dict], areas: list[dict]) -> dict:
     lang = detect_lang(message)
     f = parse_query(message, areas)
